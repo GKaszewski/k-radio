@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { MonthField } from "./month-field"
 import { NumberField } from "./number-field"
 import type { Rules } from "@/api/schema"
@@ -13,12 +14,13 @@ interface ChartFieldsProps {
 }
 
 export function ChartFields({ rules, onChange }: ChartFieldsProps) {
+  const { t } = useTranslation()
   const isOn = rules.chartPeak !== null
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-6">
-        <Label htmlFor="uses-chart">Only Billboard Hot 100 hits</Label>
+        <Label htmlFor="uses-chart">{t("chart.only")}</Label>
         <Switch
           id="uses-chart"
           checked={isOn}
@@ -34,36 +36,33 @@ export function ChartFields({ rules, onChange }: ChartFieldsProps) {
       {isOn && (
         <>
           <Field>
-            <FieldLabel htmlFor="chart-from">In the charts from</FieldLabel>
+            <FieldLabel htmlFor="chart-from">{t("chart.from")}</FieldLabel>
             <div className="flex flex-wrap items-center gap-3">
               <MonthField
                 id="chart-from"
-                label="In the charts from"
+                label={t("chart.from")}
                 defaultMonth="01"
                 value={rules.chartFrom}
                 onChange={(chartFrom) => onChange({ chartFrom })}
               />
-              to
-              <MonthField
-                id="chart-to"
-                label="In the charts to"
-                defaultMonth="12"
-                value={rules.chartTo}
-                onChange={(chartTo) => onChange({ chartTo })}
-              />
+              <div className="flex min-w-0 items-center gap-3">
+                {t("common.to")}
+                <MonthField
+                  id="chart-to"
+                  label={t("chart.to")}
+                  defaultMonth="12"
+                  value={rules.chartTo}
+                  onChange={(chartTo) => onChange({ chartTo })}
+                />
+              </div>
             </div>
-            <FieldDescription>
-              June 1998 to August 1998 plays the hits of that summer. Leave the
-              years empty for hits of any time.
-            </FieldDescription>
+            <FieldDescription>{t("chart.hint")}</FieldDescription>
           </Field>
           <Field>
-            <FieldLabel htmlFor="chart-peak">
-              Reached at least number
-            </FieldLabel>
+            <FieldLabel htmlFor="chart-peak">{t("chart.peak")}</FieldLabel>
             <NumberField
               id="chart-peak"
-              label="Reached at least number"
+              label={t("chart.peak")}
               placeholder={String(LOWEST_POSITION)}
               max={LOWEST_POSITION}
               value={rules.chartPeak}

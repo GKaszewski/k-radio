@@ -7,22 +7,20 @@ import {
 } from "@tanstack/react-query"
 import { getRouter } from "./router"
 import { toast, Toaster } from "@/components/ui/toast"
-import { ApiError } from "@/api/client"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import i18n from "@/i18n"
+import { messageFor } from "@/lib/api-message"
 import "./styles.css"
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onSuccess: (_data, _vars, _ctx, mutation) => {
       const message = mutation.meta?.success
-      if (typeof message === "string") {
-        toast.add({ title: message, type: "success" })
-      }
+      if (message) toast.add({ title: i18n.t(message), type: "success" })
     },
     onError: (error, _vars, _ctx, mutation) => {
       if (mutation.meta?.silent) return
-      const message =
-        error instanceof ApiError ? error.message : "Something went wrong"
-      toast.add({ title: message, type: "error" })
+      toast.add({ title: messageFor(error), type: "error" })
     },
   }),
 })
@@ -32,7 +30,9 @@ const router = getRouter()
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
     <Toaster>
-      <RouterProvider router={router} />
+      <TooltipProvider delay={400}>
+        <RouterProvider router={router} />
+      </TooltipProvider>
     </Toaster>
   </QueryClientProvider>
 )

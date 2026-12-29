@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { ConnectLibraryForm } from "./connect-library-form"
 import {
   Card,
@@ -8,14 +9,12 @@ import {
 } from "@/components/ui/card"
 
 export function FirstConnection() {
+  const { t } = useTranslation()
   return (
     <Card className="mx-auto w-full max-w-xl">
       <CardHeader>
-        <CardTitle>Connect your music</CardTitle>
-        <CardDescription>
-          K-Radio plays from Navidrome or any other Subsonic server. Your files
-          are only read, never changed.
-        </CardDescription>
+        <CardTitle>{t("library.connectTitle")}</CardTitle>
+        <CardDescription>{t("library.connectText")}</CardDescription>
       </CardHeader>
       <CardContent>
         <ConnectLibraryForm />

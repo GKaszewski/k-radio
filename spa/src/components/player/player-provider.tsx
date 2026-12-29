@@ -90,8 +90,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       title: title ?? stationName,
       artist: artist ?? "K-Radio",
       album: stationName,
+      artwork: [{ src: "/logo512.png", sizes: "512x512", type: "image/png" }],
     })
   }, [title, artist, stationName])
+
+  useEffect(() => {
+    if (!("mediaSession" in navigator) || !stationId) return
+    const { mediaSession } = navigator
+    mediaSession.setActionHandler("play", () => play(stationId))
+    mediaSession.setActionHandler("pause", stop)
+    mediaSession.setActionHandler("stop", stop)
+  }, [stationId, play, stop])
 
   const player = useMemo(
     () => ({ station, status, play, stop }),

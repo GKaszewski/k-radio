@@ -1,3 +1,4 @@
+import type { MutationMeta } from "@tanstack/react-query"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ApiError, library } from "@/api/client"
 import type { Library } from "@/api/schema"
@@ -27,7 +28,7 @@ export function useRuleOptions() {
 
 function useLibraryMutation<T>(
   mutationFn: (body: T) => Promise<Library>,
-  success: string,
+  success: MutationMeta["success"],
   silent = false
 ) {
   const queryClient = useQueryClient()
@@ -45,13 +46,13 @@ function useLibraryMutation<T>(
 }
 
 export const useConnectLibrary = () =>
-  useLibraryMutation(library.connect, "Library connected", true)
+  useLibraryMutation(library.connect, "toast.libraryConnected", true)
 
 export function useDisconnectLibrary() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    meta: { success: "Library disconnected" },
+    meta: { success: "toast.libraryDisconnected" },
     mutationFn: library.disconnect,
     onSuccess: () => {
       queryClient.setQueryData(LIBRARY_KEY, null)
@@ -63,7 +64,7 @@ export function useDisconnectLibrary() {
 }
 
 export const useRefreshLibrary = () =>
-  useLibraryMutation<void>(library.refresh, "Library refreshed")
+  useLibraryMutation<void>(library.refresh, "toast.libraryRefreshed")
 
 export const useLibrarySettings = () =>
-  useLibraryMutation(library.change, "Saved")
+  useLibraryMutation(library.change, "toast.saved")

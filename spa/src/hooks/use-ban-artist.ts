@@ -1,3 +1,4 @@
+import i18n from "@/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { stations } from "@/api/client"
 import type { Rules } from "@/api/schema"
@@ -23,7 +24,7 @@ export function useBanArtist() {
   const undo = async ({ stationId, artist }: Ban) => {
     try {
       await changeRules(stationId, (rules) => withoutBan(rules, artist))
-      toast.add({ title: `${artist} is back`, type: "success" })
+      toast.add({ title: i18n.t("ban.undone", { artist }), type: "success" })
     } catch (error) {
       toast.add({ title: messageFor(error), type: "error" })
     }
@@ -35,11 +36,14 @@ export function useBanArtist() {
       changeRules(stationId, (rules) => withBan(rules, artist)),
     onSuccess: async (station, ban) => {
       const id = toast.add({
-        title: `No more ${ban.artist} on ${station.name}`,
-        description: "This song still plays to the end.",
+        title: i18n.t("ban.done", {
+          artist: ban.artist,
+          station: station.name,
+        }),
+        description: i18n.t("ban.stillPlaying"),
         type: "success",
         actionProps: {
-          children: "Undo",
+          children: i18n.t("ban.undo"),
           onClick: () => {
             toast.close(id)
             void undo(ban)

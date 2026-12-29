@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { StationForm } from "@/components/station/station-form"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/_auth/stations/$id")({
 })
 
 function EditStation() {
+  const { t } = useTranslation()
   const { id } = Route.useParams()
   const options = useRuleOptions()
   const stations = useStations()
@@ -25,11 +27,13 @@ function EditStation() {
       <Skeleton className="h-96" />
     )
   }
-  if (!station) return <p>This station does not exist.</p>
+  if (!station) return <p>{t("station.missing")}</p>
 
   return (
     <>
-      <h1 className="mb-5 text-2xl font-bold">Edit {station.name}</h1>
+      <h1 className="mb-5 text-2xl font-bold">
+        {t("station.editTitle", { station: station.name })}
+      </h1>
       <StationForm
         key={id}
         station={station}

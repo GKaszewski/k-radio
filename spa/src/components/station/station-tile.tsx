@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { Volume2 } from "lucide-react"
 import { StationMenu } from "./station-menu"
 import type { Station } from "@/api/schema"
@@ -41,20 +42,15 @@ export function StationTile({ station }: { station: Station }) {
 }
 
 function NowPlaying({ station }: { station: Station }) {
+  const { t } = useTranslation()
   if (!station.privateUrl) {
-    return (
-      <span className="text-sm">
-        This link can no longer be read. Replace the private link in the menu.
-      </span>
-    )
+    return <span className="text-sm">{t("wall.brokenLink")}</span>
   }
 
   if (!station.onAir) {
     return (
       <span className="text-sm">
-        {station.problem
-          ? "Your music library does not answer right now"
-          : "Off air, no songs match right now"}
+        {station.problem ? t("wall.libraryDown") : t("wall.offAir")}
       </span>
     )
   }

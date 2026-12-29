@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import type { Preview, Rules } from "@/api/schema"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDebounced } from "@/hooks/use-debounced"
@@ -13,15 +15,36 @@ interface StationPreviewProps {
   rules: Rules
 }
 
-function countOf({ songCount, totalSeconds }: Preview): string {
-  if (songCount === 0) return "No songs match"
-  return `${songCount} songs, ${lengthInWords(totalSeconds)}`
+function countOf({ songCount, totalSeconds }: Preview, t: TFunction): string {
+  if (songCount === 0) return t("preview.none")
+  return t("preview.total", {
+    songs: t("preview.songs", { count: songCount }),
+    length: lengthInWords(totalSeconds, t),
+  })
 }
 
-export function StationPreview({ name, colour, rules }: StationPreviewProps) {
+function useLivePreview(rules: Rules) {
   const settledRules = useDebounced(rules)
   const { data: preview, error, isPlaceholderData } = usePreview(settledRules)
   const isCounting = isPlaceholderData || settledRules !== rules
+  return { preview, error, isCounting }
+}
+
+export function SongCount({ rules }: { rules: Rules }) {
+  const { t } = useTranslation()
+  const { preview, error, isCounting } = useLivePreview(rules)
+  if (!preview || error) return null
+
+  return (
+    <p aria-hidden="true" className="text-sm text-muted-foreground lg:hidden">
+      {isCounting ? t("preview.counting") : countOf(preview, t)}
+    </p>
+  )
+}
+
+export function StationPreview({ name, colour, rules }: StationPreviewProps) {
+  const { t } = useTranslation()
+  const { preview, error, isCounting } = useLivePreview(rules)
 
   if (error) {
     return (
@@ -33,29 +56,34 @@ export function StationPreview({ name, colour, rules }: StationPreviewProps) {
   if (!preview) return <Skeleton className="h-72" />
 
   return (
-    <section aria-label="Preview" className="flex flex-col gap-4">
+    <section aria-label={t("preview.name")} className="flex flex-col gap-4">
       <div
         className={cn(
           "flex min-h-32 flex-col justify-between rounded-2xl border border-white/25 bg-linear-to-br p-5",
           gradientOf(colour)
         )}
       >
-        <p className="truncate text-2xl font-bold">{name || "Your station"}</p>
-        <p role="status">{isCounting ? "Counting songs…" : countOf(preview)}</p>
+        <p className="truncate text-2xl font-bold">
+          {name || t("preview.placeholder")}
+        </p>
+        <p role="status">
+          {isCounting ? t("preview.counting") : countOf(preview, t)}
+        </p>
       </div>
 
       {!isCounting && preview.songCount > 0 && preview.limitsAreShortened && (
         <p className="rounded-lg border border-primary/60 p-3 text-sm">
-          There is not enough music for these repeat limits. A song can come
-          back after {lengthInWords(preview.songRestMinutes * 60)}, an artist
-          after {lengthInWords(preview.artistRestMinutes * 60)}.
+          {t("preview.shortened", {
+            song: lengthInWords(preview.songRestMinutes * 60, t),
+            artist: lengthInWords(preview.artistRestMinutes * 60, t),
+          })}
         </p>
       )}
 
       {preview.samples.length > 0 && (
         <div className={cn(isCounting && "opacity-50")}>
           <h2 className="mb-1 text-sm text-muted-foreground">
-            It could sound like this
+            {t("preview.samples")}
           </h2>
           <ul className="divide-y divide-border">
             {preview.samples.map((song) => (

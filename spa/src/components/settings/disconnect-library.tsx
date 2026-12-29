@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
 import { usePlayer } from "@/components/player/player-context"
 import {
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { useDisconnectLibrary } from "@/hooks/use-library"
 
 export function DisconnectLibrary() {
+  const { t } = useTranslation()
   const [isAsking, setIsAsking] = useState(false)
   const disconnect = useDisconnectLibrary()
   const { stop } = usePlayer()
@@ -31,22 +33,20 @@ export function DisconnectLibrary() {
         disabled={disconnect.isPending}
         onClick={() => setIsAsking(true)}
       >
-        Disconnect library
+        {t("library.disconnect")}
       </Button>
       <AlertDialog open={isAsking} onOpenChange={setIsAsking}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disconnect your music library?</AlertDialogTitle>
+            <AlertDialogTitle>{t("library.disconnectTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Your stations stay here, but they are off air until you connect a
-              library again. Both listening settings go back to their defaults,
-              so counting plays is on again. Your music is not touched.
+              {t("library.disconnectText")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <Button variant="destructive" onClick={confirm}>
-              Disconnect
+              {t("library.disconnectConfirm")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

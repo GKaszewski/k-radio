@@ -1,10 +1,14 @@
+import { useTranslation } from "react-i18next"
+import { NativeSelect } from "@/components/ui/native-select"
 import { useState } from "react"
 import { NumberField } from "./number-field"
 
-const MONTHS = Array.from({ length: 12 }, (_, month) => ({
-  number: String(month + 1).padStart(2, "0"),
-  name: new Date(2000, month).toLocaleString("en", { month: "long" }),
-}))
+const MONTHS = Array.from({ length: 12 }, (_, month) => month)
+
+const numberOf = (month: number) => String(month + 1).padStart(2, "0")
+
+const nameOf = (month: number, language: string) =>
+  new Date(2000, month).toLocaleString(language, { month: "long" })
 
 interface MonthFieldProps {
   id: string
@@ -16,6 +20,7 @@ interface MonthFieldProps {
 
 export function MonthField(props: MonthFieldProps) {
   const { id, label, value, defaultMonth, onChange } = props
+  const { t, i18n } = useTranslation()
   const [knownYear, knownMonth] = value ? value.split("-") : ["", defaultMonth]
   const [year, setYear] = useState(knownYear ? Number(knownYear) : null)
   const [month, setMonth] = useState(knownMonth)
@@ -27,23 +32,23 @@ export function MonthField(props: MonthFieldProps) {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <select
-        aria-label={`${label}, month`}
+    <div className="flex min-w-0 items-center gap-2">
+      <NativeSelect
+        className="min-w-0"
+        aria-label={t("chart.month", { label })}
         value={month}
         onChange={(event) => change(year, event.target.value)}
-        className="h-8 rounded-lg border border-input bg-input/30 px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring [&>option]:bg-black"
       >
-        {MONTHS.map(({ number, name }) => (
-          <option key={number} value={number}>
-            {name}
+        {MONTHS.map((index) => (
+          <option key={index} value={numberOf(index)}>
+            {nameOf(index, i18n.language)}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <NumberField
         id={id}
-        label={`${label}, year`}
-        placeholder="Any"
+        label={t("chart.year", { label })}
+        placeholder={t("common.any")}
         max={9999}
         value={year}
         onChange={(next) => change(next && Math.trunc(next), month)}

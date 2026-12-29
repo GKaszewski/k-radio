@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useRouter } from "@tanstack/react-router"
 import { RotateCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,20 +11,21 @@ import {
 } from "@/components/ui/empty"
 
 export function RouteError({ error }: { error: unknown }) {
+  const { t } = useTranslation()
   const router = useRouter()
 
   return (
     <Empty className="py-16">
       <EmptyHeader>
-        <EmptyTitle>This screen did not load</EmptyTitle>
+        <EmptyTitle>{t("errors.screen")}</EmptyTitle>
         <EmptyDescription>
-          {error instanceof Error ? error.message : "Something went wrong."}
+          {error instanceof Error ? error.message : t("errors.unknown")}
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" onClick={() => router.invalidate()}>
           <RotateCw className="mr-2 h-4 w-4" aria-hidden="true" />
-          Try again
+          {t("errors.tryAgain")}
         </Button>
       </EmptyContent>
     </Empty>

@@ -50,6 +50,10 @@ To see your stations in Feishin and other Navidrome apps, turn on **Show my stat
 - **Recently played** in a station's menu, or click the song in the player: what was on in the last 8 days.
 - **Time travel**: with charts turned on, choose the months a song was in the Billboard Hot 100, for example June to August 1998.
 
+## Languages
+
+English and Polish. K-Radio follows the browser's language until you choose one in Settings. The texts are in `spa/src/locales`; a new language is one more file there, plus a line in `spa/src/lib/language.ts` and `spa/src/i18n.ts`.
+
 ## Behind a proxy
 
 Turn off response buffering for `/listen/`, and do not log its full addresses: they contain the secret.

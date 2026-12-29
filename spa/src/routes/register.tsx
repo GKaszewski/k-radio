@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
@@ -24,6 +25,7 @@ import { useServerInfo } from "@/hooks/use-server"
 export const Route = createFileRoute("/register")({ component: RegisterPage })
 
 function RegisterPage() {
+  const { t } = useTranslation()
   const [username, setUsername] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -35,7 +37,7 @@ function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Create account" subtitle="Then connect your music library">
+    <AuthCard title={t("auth.createAccount")} subtitle={t("auth.thenConnect")}>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -44,9 +46,12 @@ function RegisterPage() {
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-2">
-          <Label htmlFor="username">Username</Label>
+          <Label htmlFor="username">{t("common.username")}</Label>
           <Input
             id="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
@@ -55,7 +60,7 @@ function RegisterPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("common.email")}</Label>
           <Input
             id="email"
             type="email"
@@ -67,7 +72,7 @@ function RegisterPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("common.password")}</Label>
           <Input
             id="password"
             type="password"
@@ -87,13 +92,16 @@ function RegisterPage() {
           disabled={register.isPending || !isStrongEnough(password)}
           className="w-full"
         >
-          {register.isPending ? "Creating…" : "Create account"}
+          {register.isPending ? t("auth.creating") : t("auth.createAccount")}
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link to="/login" className="text-primary underline">
-            Sign in
+          {t("auth.haveAccount")}{" "}
+          <Link
+            to="/login"
+            className="inline-block py-3 text-primary underline"
+          >
+            {t("auth.signIn")}
           </Link>
         </p>
       </form>
@@ -102,21 +110,19 @@ function RegisterPage() {
 }
 
 function RegistrationClosed() {
+  const { t } = useTranslation()
   return (
     <main className="flex min-h-svh items-center justify-center p-4">
       <Card className="w-full max-w-sm">
         <CardContent>
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>Registration is closed</EmptyTitle>
-              <EmptyDescription>
-                This server is not taking new accounts. Ask whoever runs it for
-                an invitation.
-              </EmptyDescription>
+              <EmptyTitle>{t("auth.closedTitle")}</EmptyTitle>
+              <EmptyDescription>{t("auth.closedText")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Link to="/login" className={buttonLook({ variant: "outline" })}>
-                Back to sign in
+                {t("auth.backToSignIn")}
               </Link>
             </EmptyContent>
           </Empty>

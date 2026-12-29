@@ -1,3 +1,6 @@
+import i18n from "@/i18n"
+import { Hint } from "@/components/ui/hint"
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import {
@@ -38,15 +41,26 @@ async function copy(url: string | null, message: string) {
     await navigator.clipboard.writeText(url)
     toast.add({ title: message, type: "success" })
   } catch {
-    toast.add({ title: "Copy this link", description: url, timeout: 0 })
+    toast.add({
+      title: i18n.t("menu.copyByHand"),
+      description: url,
+      timeout: 0,
+    })
   }
 }
 
 export function StationMenu({ station }: { station: Station }) {
+  const { t } = useTranslation()
   const [question, setQuestion] = useState<Question | null>(null)
   const navigate = useNavigate()
   const remove = useDeleteStation()
   const replaceLink = useReplaceLink()
+
+  const titleOf = (asked: Question | null) => {
+    if (asked === "private") return t("menu.replacePrivateTitle")
+    if (asked === "share") return t("menu.replaceShareTitle")
+    return t("menu.deleteTitle", { station: station.name })
+  }
 
   const confirm = () => {
     if (question === "delete") remove.mutate(station.id)
@@ -57,25 +71,30 @@ export function StationMenu({ station }: { station: Station }) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-white"
-              aria-label={`Options for ${station.name}`}
-            />
-          }
+        <Hint text={t("menu.tooltip")}>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-white"
+                aria-label={t("menu.label", { station: station.name })}
+              />
+            }
+          >
+            <MoreVertical aria-hidden="true" />
+          </DropdownMenuTrigger>
+        </Hint>
+        <DropdownMenuContent
+          align="end"
+          className="w-72 max-w-[calc(100vw-2rem)]"
         >
-          <MoreVertical aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuItem
             onClick={() =>
               navigate({ to: "/stations/$id", params: { id: station.id } })
             }
           >
-            <Pencil /> Edit
+            <Pencil /> {t("menu.edit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() =>
@@ -85,33 +104,33 @@ export function StationMenu({ station }: { station: Station }) {
               })
             }
           >
-            <History /> Recently played
+            <History /> {t("menu.history")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={!station.privateUrl}
-            onClick={() => copy(station.privateUrl, "Private link copied")}
+            onClick={() => copy(station.privateUrl, t("menu.privateCopied"))}
           >
-            <Link2 /> Copy private link
+            <Link2 /> {t("menu.copyPrivate")}
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={!station.shareUrl}
-            onClick={() => copy(station.shareUrl, "Share link copied")}
+            onClick={() => copy(station.shareUrl, t("menu.shareCopied"))}
           >
-            <Share2 /> Copy share link
+            <Share2 /> {t("menu.copyShare")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setQuestion("private")}>
-            <RefreshCw /> Replace private link
+            <RefreshCw /> {t("menu.replacePrivate")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setQuestion("share")}>
-            <RefreshCw /> Replace share link
+            <RefreshCw /> {t("menu.replaceShare")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
             onClick={() => setQuestion("delete")}
           >
-            <Trash2 /> Delete
+            <Trash2 /> {t("common.delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -122,21 +141,17 @@ export function StationMenu({ station }: { station: Station }) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {question === "delete"
-                ? `Delete ${station.name}?`
-                : `Replace the ${question} link?`}
-            </AlertDialogTitle>
+            <AlertDialogTitle>{titleOf(question)}</AlertDialogTitle>
             <AlertDialogDescription>
               {question === "delete"
-                ? "The station and its links stop working. Your music is not touched."
-                : "Everything that uses the old link stops playing."}
+                ? t("menu.deleteText")
+                : t("menu.replaceText")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <Button variant="destructive" onClick={confirm}>
-              {question === "delete" ? "Delete" : "Replace"}
+              {question === "delete" ? t("common.delete") : t("menu.replace")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

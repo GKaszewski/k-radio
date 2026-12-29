@@ -71,15 +71,18 @@
 
 /* ── Background treatment ─────────────────────────────────────── */
 
-body {
-  background: url("./assets/background.avif") center / cover no-repeat fixed;
+html {
+  background: #04121d;
 }
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  height: 100lvh;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+    url("./assets/background.avif") center / cover no-repeat;
   z-index: 0;
   pointer-events: none;
 }

@@ -1,10 +1,12 @@
+import { useTranslation } from "react-i18next"
+import type { ReactNode } from "react"
 import { useMemo, useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { ChartFields } from "./chart-fields"
 import { ColourPicker } from "./colour-picker"
 import { NumberField } from "./number-field"
 import { SelectorPicker } from "./selector-picker"
-import { StationPreview } from "./station-preview"
+import { SongCount, StationPreview } from "./station-preview"
 import type { Choice } from "./selector-picker"
 import type { RuleOptions, Rules, Station, StationRequest } from "@/api/schema"
 import { FormError } from "@/components/auth/form-error"
@@ -50,6 +52,7 @@ function choicesFrom(options: RuleOptions) {
 }
 
 export function StationForm(props: StationFormProps) {
+  const { t } = useTranslation()
   const { station, options, isSaving, error, onSave } = props
   const [draft, setDraft] = useState(() => draftOf(station))
   const choices = useMemo(() => choicesFrom(options), [options])
@@ -74,7 +77,7 @@ export function StationForm(props: StationFormProps) {
             }}
           >
             <Field>
-              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <FieldLabel htmlFor="name">{t("station.name")}</FieldLabel>
               <Input
                 id="name"
                 value={name}
@@ -92,34 +95,36 @@ export function StationForm(props: StationFormProps) {
             />
 
             <Field>
-              <FieldLabel htmlFor="play-from">Play from</FieldLabel>
+              <FieldLabel htmlFor="play-from">
+                {t("station.playFrom")}
+              </FieldLabel>
               <SelectorPicker
                 id="play-from"
                 choices={choices.sources}
                 value={rules.playFrom}
-                placeholder="Whole library, or choose artists and playlists"
+                placeholder={t("station.playFromHint")}
                 onChange={(playFrom) => setRules({ playFrom })}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="first-year">Years</FieldLabel>
+              <FieldLabel htmlFor="first-year">{t("station.years")}</FieldLabel>
               <div className="flex items-center gap-3">
                 <NumberField
                   id="first-year"
-                  label="First year"
-                  placeholder="Any"
+                  label={t("station.firstYear")}
+                  placeholder={t("common.any")}
                   max={9999}
                   value={rules.firstYear}
                   onChange={(year) =>
                     setRules({ firstYear: year && Math.trunc(year) })
                   }
                 />
-                to
+                {t("common.to")}
                 <NumberField
                   id="last-year"
-                  label="Last year"
-                  placeholder="Any"
+                  label={t("station.lastYear")}
+                  placeholder={t("common.any")}
                   max={9999}
                   value={rules.lastYear}
                   onChange={(year) =>
@@ -130,12 +135,12 @@ export function StationForm(props: StationFormProps) {
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="genres">Genres</FieldLabel>
+              <FieldLabel htmlFor="genres">{t("station.genres")}</FieldLabel>
               <SelectorPicker
                 id="genres"
                 choices={choices.genres}
                 value={rules.genres.map((value) => ({ kind: "genre", value }))}
-                placeholder="Any genre"
+                placeholder={t("station.anyGenre")}
                 onChange={(genres) =>
                   setRules({ genres: genres.map(({ value }) => value) })
                 }
@@ -147,68 +152,71 @@ export function StationForm(props: StationFormProps) {
             )}
 
             <Field>
-              <FieldLabel htmlFor="never-play">Never play</FieldLabel>
+              <FieldLabel htmlFor="never-play">
+                {t("station.neverPlay")}
+              </FieldLabel>
               <SelectorPicker
                 id="never-play"
                 choices={choices.exclusions}
                 value={rules.neverPlay}
-                placeholder="Genres, artists or playlists"
+                placeholder={t("station.neverPlayHint")}
                 onChange={(neverPlay) => setRules({ neverPlay })}
               />
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="artist-rest">
-                Hours before repeating
-              </FieldLabel>
+              <FieldLabel htmlFor="artist-rest">{t("station.rest")}</FieldLabel>
               <div className="flex flex-wrap items-center gap-3">
-                an artist
-                <NumberField
-                  id="artist-rest"
-                  label="Hours before repeating an artist"
-                  max={LONGEST_REST_HOURS}
-                  value={rules.artistRestMinutes / MINUTES_PER_HOUR}
-                  onChange={(hours) =>
-                    setRules({
-                      artistRestMinutes: Math.round(
-                        (hours ?? 0) * MINUTES_PER_HOUR
-                      ),
-                    })
-                  }
-                />
-                a song
-                <NumberField
-                  id="song-rest"
-                  label="Hours before repeating a song"
-                  max={LONGEST_REST_HOURS}
-                  value={rules.songRestMinutes / MINUTES_PER_HOUR}
-                  onChange={(hours) =>
-                    setRules({
-                      songRestMinutes: Math.round(
-                        (hours ?? 0) * MINUTES_PER_HOUR
-                      ),
-                    })
-                  }
-                />
+                <RestField text={t("station.restArtist")}>
+                  <NumberField
+                    id="artist-rest"
+                    label={t("station.restArtistLabel")}
+                    max={LONGEST_REST_HOURS}
+                    value={rules.artistRestMinutes / MINUTES_PER_HOUR}
+                    onChange={(hours) =>
+                      setRules({
+                        artistRestMinutes: Math.round(
+                          (hours ?? 0) * MINUTES_PER_HOUR
+                        ),
+                      })
+                    }
+                  />
+                </RestField>
+                <RestField text={t("station.restSong")}>
+                  <NumberField
+                    id="song-rest"
+                    label={t("station.restSongLabel")}
+                    max={LONGEST_REST_HOURS}
+                    value={rules.songRestMinutes / MINUTES_PER_HOUR}
+                    onChange={(hours) =>
+                      setRules({
+                        songRestMinutes: Math.round(
+                          (hours ?? 0) * MINUTES_PER_HOUR
+                        ),
+                      })
+                    }
+                  />
+                </RestField>
               </div>
             </Field>
 
             {problem && (
               <p role="alert" className="text-sm">
-                {problem}
+                {t(problem)}
               </p>
             )}
+            <SongCount rules={rules} />
             <FormError error={error} />
 
             <div className="flex gap-3">
               <Button type="submit" size="lg" disabled={isSaving || !!problem}>
-                {station ? "Save" : "Create station"}
+                {station ? t("common.save") : t("station.create")}
               </Button>
               <Link
                 to="/"
                 className={buttonLook({ variant: "ghost", size: "lg" })}
               >
-                Cancel
+                {t("common.cancel")}
               </Link>
             </div>
           </form>
@@ -220,6 +228,15 @@ export function StationForm(props: StationFormProps) {
           <StationPreview name={name} colour={colour} rules={rules} />
         </CardContent>
       </Card>
+    </div>
+  )
+}
+
+function RestField({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true">{text}</span>
+      {children}
     </div>
   )
 }

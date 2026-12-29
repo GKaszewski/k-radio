@@ -26,25 +26,31 @@ export function draftOf(station?: Station): StationRequest {
 const isYear = (year: number | null) =>
   year === null || (year >= 1000 && year <= 9999)
 
-export function problemWith(rules: Rules): string | null {
+type DraftProblem =
+  | "station.badYear"
+  | "station.backwardsYears"
+  | "chart.badYear"
+  | "chart.backwards"
+
+export function problemWith(rules: Rules): DraftProblem | null {
   const { firstYear, lastYear } = rules
   if (!isYear(firstYear) || !isYear(lastYear)) {
-    return "A year has four digits."
+    return "station.badYear"
   }
   if (firstYear !== null && lastYear !== null && firstYear > lastYear) {
-    return "The first year is after the last one."
+    return "station.backwardsYears"
   }
   return problemWithChart(rules)
 }
 
 const CHART_MONTH = /^[1-9]\d{3}-\d{2}$/
 
-function problemWithChart({ chartFrom, chartTo }: Rules): string | null {
+function problemWithChart({ chartFrom, chartTo }: Rules): DraftProblem | null {
   if ([chartFrom, chartTo].some((at) => at && !CHART_MONTH.test(at))) {
-    return "A chart year has four digits."
+    return "chart.badYear"
   }
   if (chartFrom && chartTo && chartFrom > chartTo) {
-    return "The first chart month is after the last one."
+    return "chart.backwards"
   }
   return null
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import type { OnAir } from "@/api/schema"
 import { FavouriteButton } from "@/components/player/favourite-button"
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_auth/stations/$id_/history")({
 })
 
 function StationHistory() {
+  const { t } = useTranslation()
   const { id } = Route.useParams()
   const history = useHistory(id)
   const { data: stations } = useStations()
@@ -19,13 +21,13 @@ function StationHistory() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold">Recently played</h1>
-      <p className="mb-5 text-muted-foreground">
-        {name && `on ${name}, `}
-        <Link to="/" className="underline">
-          back to stations
-        </Link>
+      <h1 className="text-2xl font-bold">{t("history.title")}</h1>
+      <p className="text-muted-foreground">
+        {name && t("history.station", { station: name })}
       </p>
+      <Link to="/" className="mb-5 inline-flex min-h-11 items-center underline">
+        {t("history.back")}
+      </Link>
       {history.data ? (
         <SongList songs={history.data} />
       ) : history.error ? (
@@ -38,7 +40,8 @@ function StationHistory() {
 }
 
 function SongList({ songs }: { songs: OnAir[] }) {
-  if (songs.length === 0) return <p>Nothing has played here yet.</p>
+  const { t } = useTranslation()
+  if (songs.length === 0) return <p>{t("history.empty")}</p>
 
   return (
     <Card>

@@ -1,3 +1,4 @@
+import type { MutationMeta } from "@tanstack/react-query"
 import {
   keepPreviousData,
   useMutation,
@@ -41,7 +42,7 @@ export function usePreview(rules: Rules) {
 
 function useStationMutation<TBody, TResult>(
   mutationFn: (body: TBody) => Promise<TResult>,
-  success: string,
+  success: MutationMeta["success"],
   silent = false
 ) {
   const queryClient = useQueryClient()
@@ -54,21 +55,21 @@ function useStationMutation<TBody, TResult>(
 }
 
 export const useCreateStation = () =>
-  useStationMutation(stations.create, "On the air!", true)
+  useStationMutation(stations.create, "toast.stationCreated", true)
 
 export const useUpdateStation = (id: string) =>
   useStationMutation(
     (body: StationRequest) => stations.update(id, body),
-    "Station saved",
+    "toast.stationSaved",
     true
   )
 
 export const useDeleteStation = () =>
-  useStationMutation(stations.remove, "Station deleted")
+  useStationMutation(stations.remove, "toast.stationDeleted")
 
 export const useReplaceLink = () =>
   useStationMutation(
     ({ id, kind }: { id: string; kind: LinkKind }) =>
       stations.replaceLink(id, kind),
-    "New link created, the old one no longer works"
+    "toast.linkReplaced"
   )

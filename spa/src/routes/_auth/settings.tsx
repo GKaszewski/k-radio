@@ -1,3 +1,5 @@
+import { LanguageCard } from "@/components/settings/language-card"
+import { useTranslation } from "react-i18next"
 import { createFileRoute } from "@tanstack/react-router"
 import { AccountCard } from "@/components/settings/account-card"
 import { FirstConnection } from "@/components/settings/first-connection"
@@ -9,13 +11,15 @@ export const Route = createFileRoute("/_auth/settings")({
 })
 
 function SettingsPage() {
+  const { t } = useTranslation()
   const { data: library } = useLibrary()
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <h1 className="text-2xl font-bold">{t("common.settings")}</h1>
       {library && <LibraryCard library={library} />}
       {library === null && <FirstConnection />}
+      <LanguageCard />
       <AccountCard />
     </div>
   )

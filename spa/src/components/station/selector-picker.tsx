@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import type { Selector } from "@/api/schema"
 import {
   Combobox,
@@ -30,13 +31,15 @@ const isSame = (a: Selector, b: Selector) =>
   a.kind === b.kind && a.value === b.value
 
 export function SelectorPicker(props: SelectorPickerProps) {
+  const { t } = useTranslation()
   const { id, choices, value, placeholder, onChange } = props
   const anchor = useComboboxAnchor()
   const chosen = value.map(
     (selector): Choice =>
       choices.find((choice) => isSame(choice, selector)) ?? {
         ...selector,
-        label: selector.kind === "playlist" ? "Playlist" : selector.value,
+        label:
+          selector.kind === "playlist" ? t("kinds.playlist") : selector.value,
       }
   )
 
@@ -69,17 +72,17 @@ export function SelectorPicker(props: SelectorPickerProps) {
         </ComboboxValue>
         <ComboboxChipsInput
           id={id}
-          placeholder={value.length === 0 ? placeholder : "Add…"}
+          placeholder={value.length === 0 ? placeholder : t("station.add")}
         />
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>Nothing found</ComboboxEmpty>
+        <ComboboxEmpty>{t("station.nothingFound")}</ComboboxEmpty>
         <ComboboxList>
           {(choice: Choice) => (
             <ComboboxItem key={`${choice.kind}:${choice.value}`} value={choice}>
               <span className="truncate">{choice.label}</span>
               <span className="ml-auto pr-6 text-xs text-muted-foreground">
-                {choice.kind}
+                {t(`kinds.${choice.kind}`)}
               </span>
             </ComboboxItem>
           )}

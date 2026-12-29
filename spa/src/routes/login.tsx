@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
@@ -11,13 +12,14 @@ import { useServerInfo } from "@/hooks/use-server"
 export const Route = createFileRoute("/login")({ component: LoginPage })
 
 function LoginPage() {
+  const { t } = useTranslation()
   const [identifier, setIdentifier] = useState("")
   const [password, setPassword] = useState("")
   const login = useLogin()
   const { data: serverInfo } = useServerInfo()
 
   return (
-    <AuthCard title="K-Radio" subtitle="Your music, on the air">
+    <AuthCard title="K-Radio" subtitle={t("auth.tagline")}>
       <form
         onSubmit={(event) => {
           event.preventDefault()
@@ -26,9 +28,12 @@ function LoginPage() {
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-2">
-          <Label htmlFor="identifier">Username or email</Label>
+          <Label htmlFor="identifier">{t("auth.identifier")}</Label>
           <Input
             id="identifier"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
             autoComplete="username"
@@ -37,7 +42,7 @@ function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("common.password")}</Label>
           <Input
             id="password"
             type="password"
@@ -51,14 +56,17 @@ function LoginPage() {
         <FormError error={login.error} />
 
         <Button type="submit" disabled={login.isPending} className="w-full">
-          {login.isPending ? "Signing in…" : "Sign in"}
+          {login.isPending ? t("auth.signingIn") : t("auth.signIn")}
         </Button>
 
         {serverInfo?.isRegistrationOpen && (
           <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link to="/register" className="text-primary underline">
-              Register
+            {t("auth.noAccount")}{" "}
+            <Link
+              to="/register"
+              className="inline-block py-3 text-primary underline"
+            >
+              {t("auth.register")}
             </Link>
           </p>
         )}

@@ -1,23 +1,20 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
-/**
- * The server accepts any password, so this is guidance rather than a rule it
- * will enforce — but a journal is worth a password that is not "abc".
- */
 const SHORTEST_SENSIBLE = 10
 
 interface Requirement {
-  describes: string
+  describes: "password.length" | "password.mix"
   met: (password: string) => boolean
 }
 
 const REQUIREMENTS: Requirement[] = [
   {
-    describes: `at least ${SHORTEST_SENSIBLE} characters`,
+    describes: "password.length",
     met: (password) => password.length >= SHORTEST_SENSIBLE,
   },
   {
-    describes: "a letter and a digit, or a long passphrase",
+    describes: "password.mix",
     met: (password) =>
       (/\p{L}/u.test(password) && /\d/.test(password)) || password.length >= 20,
   },
@@ -28,10 +25,11 @@ export function isStrongEnough(password: string): boolean {
 }
 
 export function PasswordStrength({ password }: { password: string }) {
+  const { t } = useTranslation()
   if (!password) {
     return (
       <p id="password-strength" className="text-xs text-muted-foreground">
-        Use {SHORTEST_SENSIBLE} characters or more.
+        {t("password.hint", { count: SHORTEST_SENSIBLE })}
       </p>
     )
   }
@@ -50,8 +48,8 @@ export function PasswordStrength({ password }: { password: string }) {
             )}
           >
             <span aria-hidden="true">{met ? "✓" : "•"}</span>{" "}
-            {requirement.describes}
-            <span className="sr-only">{met ? " — met" : " — not yet met"}</span>
+            {t(requirement.describes, { count: SHORTEST_SENSIBLE })}
+            <span className="sr-only">{` (${met ? t("password.met") : t("password.notMet")})`}</span>
           </li>
         )
       })}

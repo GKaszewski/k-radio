@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { RefreshCw } from "lucide-react"
 import { ConnectLibraryForm } from "./connect-library-form"
 import { DisconnectLibrary } from "./disconnect-library"
@@ -9,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { useLibrarySettings, useRefreshLibrary } from "@/hooks/use-library"
 
 export function LibraryCard({ library }: { library: Library }) {
+  const { t, i18n } = useTranslation()
   const refresh = useRefreshLibrary()
   const settings = useLibrarySettings()
 
@@ -16,21 +18,21 @@ export function LibraryCard({ library }: { library: Library }) {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Listening</CardTitle>
+          <CardTitle>{t("library.listening")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           <Setting
             id="counts-plays"
-            title="Count my plays"
-            description="Songs you hear on your private links count as plays in your library."
+            title={t("library.countPlays")}
+            description={t("library.countPlaysText")}
             isOn={library.countsPlays}
             isDisabled={settings.isPending}
             onChange={(countsPlays) => settings.mutate({ countsPlays })}
           />
           <Setting
             id="publishes-stations"
-            title="Show my stations in Navidrome"
-            description="Adds them to Navidrome's radio list, so apps like Feishin show them. Everyone on that server can then play them, and that counts as your listening. Needs a Navidrome admin account."
+            title={t("library.publish")}
+            description={t("library.publishText")}
             isOn={library.publishesStations}
             isDisabled={settings.isPending}
             onChange={(publishesStations) =>
@@ -41,14 +43,21 @@ export function LibraryCard({ library }: { library: Library }) {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Music library</CardTitle>
+          <CardTitle>{t("library.title")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm">
-              {library.songCount} songs
-              {library.refreshedAt &&
-                `, read ${new Date(library.refreshedAt).toLocaleString()}`}
+              {t("preview.songs", { count: library.songCount })}
+              {library.refreshedAt && (
+                <span className="block text-muted-foreground">
+                  {t("library.readAt", {
+                    time: new Date(library.refreshedAt).toLocaleString(
+                      i18n.language
+                    ),
+                  })}
+                </span>
+              )}
             </p>
             <Button
               variant="outline"
@@ -56,7 +65,9 @@ export function LibraryCard({ library }: { library: Library }) {
               onClick={() => refresh.mutate()}
             >
               <RefreshCw aria-hidden="true" />
-              {refresh.isPending ? "Refreshing…" : "Refresh now"}
+              {refresh.isPending
+                ? t("library.refreshing")
+                : t("library.refresh")}
             </Button>
           </div>
           <ConnectLibraryForm library={library} />

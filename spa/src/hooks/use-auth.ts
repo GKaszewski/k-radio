@@ -38,7 +38,7 @@ export function useLogin() {
   const navigate = useNavigate()
 
   return useMutation({
-    meta: { silent: true, success: "Welcome back!" },
+    meta: { silent: true, success: "toast.welcomeBack" },
     mutationFn: (body: { identifier: string; password: string }) =>
       auth.login(body),
     onSuccess: (data) => {
@@ -53,7 +53,7 @@ export function useRegister() {
   const navigate = useNavigate()
 
   return useMutation({
-    meta: { silent: true, success: "Account created! Please log in." },
+    meta: { silent: true, success: "toast.accountCreated" },
     mutationFn: (body: { username: string; email: string; password: string }) =>
       auth.register(body),
     onSuccess: () => {
@@ -87,7 +87,7 @@ export function useChangePassword() {
   const navigate = useNavigate()
 
   return useMutation({
-    meta: { silent: true, success: "Password changed, please sign in again" },
+    meta: { silent: true, success: "toast.passwordChanged" },
     mutationFn: users.changePassword,
     onSuccess: () => {
       forgetSession()

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
 import { FormError } from "@/components/auth/form-error"
 import {
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { useAuth, useChangePassword, useLogout } from "@/hooks/use-auth"
 
 export function AccountCard() {
+  const { t } = useTranslation()
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const { user } = useAuth()
@@ -20,19 +22,19 @@ export function AccountCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Account</CardTitle>
+        <CardTitle>{t("settings.account")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <div className="flex items-center justify-between gap-3">
           <p className="truncate text-sm">
-            {user ? `Signed in as ${user.username}` : ""}
+            {user && t("settings.signedInAs", { name: user.username })}
           </p>
           <Button
             variant="outline"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}
           >
-            Sign out
+            {t("settings.signOut")}
           </Button>
         </div>
         <form
@@ -43,7 +45,9 @@ export function AccountCard() {
           }}
         >
           <Field>
-            <FieldLabel htmlFor="current-password">Current password</FieldLabel>
+            <FieldLabel htmlFor="current-password">
+              {t("settings.currentPassword")}
+            </FieldLabel>
             <Input
               id="current-password"
               type="password"
@@ -54,7 +58,9 @@ export function AccountCard() {
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="new-password">New password</FieldLabel>
+            <FieldLabel htmlFor="new-password">
+              {t("settings.newPassword")}
+            </FieldLabel>
             <Input
               id="new-password"
               type="password"
@@ -73,7 +79,7 @@ export function AccountCard() {
             className="self-start"
             disabled={changePassword.isPending || !isStrongEnough(newPassword)}
           >
-            Change password
+            {t("settings.changePassword")}
           </Button>
         </form>
       </CardContent>

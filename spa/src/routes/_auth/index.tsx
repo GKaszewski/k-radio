@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 import { FirstConnection } from "@/components/settings/first-connection"
@@ -18,6 +19,7 @@ import { buttonLook } from "@/lib/button-style"
 export const Route = createFileRoute("/_auth/")({ component: StationWall })
 
 function StationWall() {
+  const { t } = useTranslation()
   const library = useLibrary()
   const stations = useStations()
   const error = library.error ?? stations.error
@@ -30,7 +32,7 @@ function StationWall() {
   return (
     <>
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Stations</h1>
+        <h1 className="text-2xl font-bold">{t("common.stations")}</h1>
         <NewStationLink />
       </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -43,22 +45,22 @@ function StationWall() {
 }
 
 function NewStationLink() {
+  const { t } = useTranslation()
   return (
     <Link to="/stations/new" className={buttonLook({ size: "lg" })}>
       <Plus aria-hidden="true" />
-      New station
+      {t("wall.newStation")}
     </Link>
   )
 }
 
 function NoStations() {
+  const { t } = useTranslation()
   return (
     <Empty className="py-20">
       <EmptyHeader>
-        <EmptyTitle>Nothing on the air yet</EmptyTitle>
-        <EmptyDescription>
-          Create your first station: a decade, a genre, or a playlist you love.
-        </EmptyDescription>
+        <EmptyTitle>{t("wall.emptyTitle")}</EmptyTitle>
+        <EmptyDescription>{t("wall.emptyText")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <NewStationLink />

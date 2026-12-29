@@ -31,6 +31,8 @@ import type {
   StationRequest,
 } from "./schema"
 
+const LOGIN_PATH = "/api/v1/auth/login"
+
 const api = axios.create()
 
 api.interceptors.request.use((config) => {
@@ -68,10 +70,7 @@ function abandonSession(): void {
 api.interceptors.response.use(undefined, async (error: AxiosError) => {
   const original = error.config as RetriableConfig | undefined
   if (error.response?.status !== 401 || !original) throw error
-  if (original.retriedAfterRefresh) {
-    abandonSession()
-    throw error
-  }
+  if (original.url === LOGIN_PATH || original.retriedAfterRefresh) throw error
 
   if (!refreshPromise) {
     refreshPromise = tryRefreshToken().finally(() => {
@@ -147,7 +146,7 @@ export const server = {
 
 export const auth = {
   login: (body: LoginRequest) =>
-    request("post", "/api/v1/auth/login", SignedInResponse, body),
+    request("post", LOGIN_PATH, SignedInResponse, body),
   register: (body: RegisterRequest) =>
     request("post", "/api/v1/users/register", UserResponse, body),
   logout: (refreshToken: string) =>

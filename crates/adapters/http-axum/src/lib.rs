@@ -4,7 +4,7 @@ mod handlers;
 mod listening;
 mod openapi;
 pub mod router;
-mod spa;
+pub mod spa;
 mod state;
 
 pub use listening::IcyWeaver;

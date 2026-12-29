@@ -1,0 +1,217 @@
+/*
+ * Frutiger Aero Theme for shadcn + Tailwind v4
+ * Drop this file + a background image into any shadcn project.
+ * Import it in your index.css: @import "./aero-theme.css";
+ */
+
+/* ── Aero color overrides ─────────────────────────────────────── */
+
+/*
+ * One palette, under both selectors. shadcn ships a `.dark` block of its own;
+ * naming it here means it never wins, and there is only one place a colour is
+ * written down. This theme does not have a second mode to switch to.
+ */
+:root,
+.dark {
+  --background: transparent;
+  --foreground: oklch(0.985 0 0);
+  --card: rgba(18, 22, 34, 0.55);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: rgba(20, 20, 30, 0.85);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.852 0.199 91.936);
+  --primary-foreground: #fff;
+  --secondary: rgba(255, 255, 255, 0.12);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: rgba(255, 255, 255, 0.1);
+  --muted-foreground: rgba(255, 255, 255, 0.85);
+  --accent: rgba(255, 255, 255, 0.1);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: rgba(226, 88, 88, 0.85);
+  --border: rgba(255, 255, 255, 0.22);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: oklch(0.852 0.199 91.936 / 0.4);
+  --chart-1: oklch(0.852 0.199 91.936);
+  --chart-2: oklch(0.89 0.13 91.936);
+  --chart-3: oklch(0.93 0.07 91.936);
+  --chart-4: rgba(255, 255, 255, 0.4);
+  --chart-5: rgba(255, 255, 255, 0.2);
+  --sidebar: rgba(0, 0, 0, 0.4);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.852 0.199 91.936);
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: oklch(0.852 0.199 91.936 / 0.4);
+
+  --aero-primary: oklch(0.852 0.199 91.936);
+  --aero-primary-mid: oklch(0.89 0.13 91.936);
+  --aero-primary-light: oklch(0.93 0.07 91.936);
+  --aero-primary-glow: oklch(0.852 0.199 91.936 / 0.3);
+  /*
+   * Dark-tinted glass. White text over white glass measured ~1.4:1 against the
+   * bright parts of the photo behind it; a dark ground puts it above 7:1
+   * without touching the background or losing the blur.
+   */
+  --aero-glass-bg: rgba(18, 22, 34, 0.55);
+  --aero-glass-border: rgba(255, 255, 255, 0.22);
+  --aero-glass-shadow: 0 8px 32px oklch(0.852 0.199 91.936 / 0.1);
+  --aero-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --aero-blur: 12px;
+
+  /*
+   * The reading column gets a little more veil than the rest of the page, so
+   * headings and captions that sit outside a card stay legible over the
+   * brightest parts of the photo. On a wide screen the margins keep the
+   * lighter scrim, and the background stays as bright as it was.
+   */
+  --aero-column-veil: rgba(0, 0, 0, 0.35);
+}
+
+/* ── Background treatment ─────────────────────────────────────── */
+
+body {
+  background: url("./assets/background.avif") center / cover no-repeat fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 0;
+  pointer-events: none;
+}
+
+body > #root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Utility classes ──────────────────────────────────────────── */
+
+@utility app-column {
+  background: var(--aero-column-veil);
+}
+
+/* ── shadcn data-slot overrides ───────────────────────────────── */
+
+[data-slot="card"] {
+  background: var(--aero-glass-bg);
+  backdrop-filter: blur(var(--aero-blur));
+  -webkit-backdrop-filter: blur(var(--aero-blur));
+  border-color: var(--aero-glass-border);
+  box-shadow: var(--aero-glass-shadow), var(--aero-glass-inset);
+  --tw-ring-color: transparent;
+  --tw-ring-shadow: none;
+}
+
+[data-slot="dialog-overlay"] {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-slot="dialog-content"] {
+  background: rgba(20, 20, 30, 0.8);
+  backdrop-filter: blur(var(--aero-blur));
+  -webkit-backdrop-filter: blur(var(--aero-blur));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  --tw-ring-color: transparent;
+  --tw-ring-shadow: none;
+}
+
+[data-slot="input"] {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--aero-glass-border);
+}
+
+[data-slot="input"]:focus {
+  border-color: var(--aero-primary);
+  box-shadow: 0 0 0 3px oklch(0.852 0.199 91.936 / 0.2);
+}
+
+/* Primary button — gold gradient with Aero bevel */
+[data-slot="button"][data-variant="default"] {
+  background: linear-gradient(
+    135deg,
+    var(--aero-primary-mid) 0%,
+    var(--aero-primary) 60%,
+    oklch(0.72 0.199 91.936) 100%
+  );
+  color: #fff;
+  border: none;
+  box-shadow:
+    0 4px 16px var(--aero-primary-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-slot="button"][data-variant="default"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  [data-slot="button"][data-variant="default"]:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 6px 24px var(--aero-primary-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Destructive button — glassmorphic red */
+[data-slot="button"][data-variant="destructive"] {
+  background: rgba(190, 55, 55, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(220, 80, 80, 0.3);
+}
+
+/* Ghost/outline buttons — subtle glass on hover */
+[data-slot="button"][data-variant="ghost"]:hover,
+[data-slot="button"][data-variant="outline"]:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Drawer content (used by log-sheet, wrapup, etc.) */
+[data-slot="drawer-content"] {
+  background: rgba(20, 20, 30, 0.9);
+  backdrop-filter: blur(var(--aero-blur));
+  -webkit-backdrop-filter: blur(var(--aero-blur));
+}
+
+[data-slot="drawer-overlay"] {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+[data-slot="combobox-content"],
+[data-slot="dropdown-menu-content"] {
+  background: rgb(24, 25, 36);
+  backdrop-filter: blur(var(--aero-blur));
+  -webkit-backdrop-filter: blur(var(--aero-blur));
+}
+
+[data-slot="switch"][data-unchecked] {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+[data-slot="switch-thumb"] {
+  background: #fff;
+}

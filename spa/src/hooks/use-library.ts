@@ -1,0 +1,53 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { ApiError, library } from "@/api/client"
+import type { Library } from "@/api/schema"
+
+const LIBRARY_KEY = ["library"] as const
+
+async function findLibrary(): Promise<Library | null> {
+  try {
+    return await library.get()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
+}
+
+export function useLibrary() {
+  return useQuery({ queryKey: LIBRARY_KEY, queryFn: findLibrary })
+}
+
+export function useRuleOptions() {
+  return useQuery({
+    queryKey: ["rule-options"],
+    queryFn: library.options,
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+function useLibraryMutation<T>(
+  mutationFn: (body: T) => Promise<Library>,
+  success: string,
+  silent = false
+) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    meta: { success, silent },
+    mutationFn,
+    onSuccess: (data) => {
+      queryClient.setQueryData(LIBRARY_KEY, data)
+      queryClient.invalidateQueries({ queryKey: ["rule-options"] })
+      queryClient.invalidateQueries({ queryKey: ["stations"] })
+    },
+  })
+}
+
+export const useConnectLibrary = () =>
+  useLibraryMutation(library.connect, "Library connected", true)
+
+export const useRefreshLibrary = () =>
+  useLibraryMutation<void>(library.refresh, "Library refreshed")
+
+export const useLibrarySettings = () =>
+  useLibraryMutation(library.change, "Saved")

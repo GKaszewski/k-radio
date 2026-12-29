@@ -1,6 +1,6 @@
 # K-Radio: design
 
-Status: waiting for approval. No code exists yet.
+Status: approved and built.
 
 Items marked **(call)** were chosen by the author of this document, not by the owner. Everything else was agreed in conversation or follows directly from it.
 
@@ -233,7 +233,7 @@ Domain rules get unit tests; adapters get tests against recorded Subsonic answer
 6. Showing stations in Navidrome.
 7. Charts.
 
-The owner likes to write the code. The plan should offer steps and snippets to type, not a generated codebase.
+The owner later asked for the whole project to be written for them.
 
 ## Left to the builder
 

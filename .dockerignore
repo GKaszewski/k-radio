@@ -1,0 +1,8 @@
+.git
+.superpowers
+target
+data
+docs
+spa/node_modules
+spa/dist
+config*.toml

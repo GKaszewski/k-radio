@@ -1,0 +1,14 @@
+services:
+  k-radio:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - k-radio-data:/data
+      - ./config.dev.toml:/data/config.toml:ro
+    environment:
+      - RUST_LOG=debug
+    restart: unless-stopped
+
+volumes:
+  k-radio-data:

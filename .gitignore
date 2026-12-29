@@ -12,3 +12,4 @@ spa/dist/
 .superpowers/
 
 __pycache__/
+config.dev.toml

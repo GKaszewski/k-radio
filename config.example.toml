@@ -1,0 +1,30 @@
+# Copy to config.toml. Every key also works as an environment variable:
+# KRADIO_ + section + __ + key, for example KRADIO_SERVER__PUBLIC_URL.
+
+[server]
+host = "0.0.0.0"
+port = 3000
+# The address your players use. Station links start with it.
+public_url = "https://radio.example.com"
+
+[server.rate_limit]
+# Turn on only behind a proxy that sets X-Forwarded-For itself.
+trust_forwarded_for = false
+
+[auth]
+# openssl rand -hex 32
+jwt_secret = ""
+# The first account can always sign up. After that, sign-up needs this.
+allow_registration = false
+
+[storage]
+data_dir = "./data"
+# Protects the saved music library password. Keep it: without it the
+# library and all station links must be set up again.
+# openssl rand -base64 32
+credential_encryption_key = ""
+
+[chart]
+# Lets stations use the Billboard Hot 100. The list is downloaded from
+# github.com/mhollingshead/billboard-hot-100, which states no licence.
+enabled = false

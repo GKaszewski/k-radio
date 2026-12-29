@@ -1,0 +1,70 @@
+<style>
+.kr{background:#121110;color:#f1ece4;border-radius:12px;padding:22px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.4}
+.kr *{box-sizing:border-box}
+.kr .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.kr .brand{font-weight:650;font-size:16px}
+.kr .btn{border:1px solid #4a443c;border-radius:8px;padding:7px 12px;font-size:13px}
+.kr .dim{color:#a89f92}
+.kr .play{width:38px;height:38px;border-radius:50%;background:#e9a23b;color:#1a1206;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+.kr .play.off{background:#2c2824;color:#f1ece4}
+.kr .bar{display:flex;gap:14px;align-items:center;border-top:1px solid #332e29;margin-top:18px;padding-top:16px}
+.kr .grow{flex:1;min-width:0}
+.kr .line{height:3px;background:#332e29;border-radius:2px;margin-top:8px}
+.kr .line i{display:block;height:100%;width:46%;background:#e9a23b;border-radius:2px}
+.kr .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kr .tile{border-radius:10px;padding:14px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.kr .tile b{font-size:21px}
+.kr .dial{position:relative;height:104px;margin:26px 0 8px;border-bottom:1px solid #4a443c;background:repeating-linear-gradient(90deg,#4a443c 0 1px,transparent 1px 2.5%) bottom/100% 12px no-repeat}
+.kr .dial span{position:absolute;bottom:26px;transform:translateX(-50%);white-space:nowrap}
+.kr .dial i{position:absolute;bottom:0;left:38%;width:2px;height:92px;background:#e9a23b}
+.kr .row{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #2a2622}
+.kr .row:first-of-type{border-top:0}
+.kr .name{width:120px;flex:none;font-weight:600;font-size:15px}
+.pick{margin:0 0 34px;display:block}
+.pick .content{width:100%}
+.pick h3{margin-bottom:2px}
+.pick .kr{margin-top:12px}
+</style>
+
+<h2>What does K-Radio look like when you open it?</h2>
+<p class="subtitle">Same stations in all three. Look at the layout; colours come later. Click the one that feels right.</p>
+
+<div class="options">
+
+<div class="option pick" data-choice="a-tiles" onclick="toggleSelect(this)"><div class="content">
+<h3>A. Station wall</h3><p>Big tiles, pick one at a glance. The player stays at the bottom.</p>
+<div class="kr">
+  <div class="top"><span class="brand">K-Radio</span><span class="btn">New station</span></div>
+  <div class="grid">
+    <div class="tile" style="background:#8a3b2a"><b>90s</b><span>Losing My Religion<br>R.E.M.</span></div>
+    <div class="tile" style="background:#2d4a5c"><b>Rock</b><span>Numb<br>Linkin Park</span></div>
+    <div class="tile" style="background:#6b5520"><b>Hot 100 hits</b><span>Titanium<br>David Guetta</span></div>
+    <div class="tile" style="background:#43563a"><b>2000s</b><span>Need You Now<br>Lady A</span></div>
+  </div>
+  <div class="bar"><div class="play">❚❚</div><div class="grow"><b>Losing My Religion</b> <span class="dim">R.E.M. on 90s</span><div class="line"><i></i></div></div><span class="dim">Live</span></div>
+</div></div></div>
+
+<div class="option pick" data-choice="b-dial" onclick="toggleSelect(this)"><div class="content">
+<h3>B. Tuner</h3><p>One station fills the screen, and you turn the dial to the next. Closest to a real radio.</p>
+<div class="kr">
+  <div class="top"><span class="brand">K-Radio</span><span class="btn">New station</span></div>
+  <div style="text-align:center;padding:18px 0 4px">
+    <div style="font-size:54px;font-weight:700;line-height:1">90s</div>
+    <div style="font-size:18px;margin-top:14px">Losing My Religion</div><div class="dim">R.E.M., 1991</div>
+    <div style="display:flex;justify-content:center;margin-top:16px"><div class="play" style="width:54px;height:54px">❚❚</div></div>
+  </div>
+  <div class="dial"><i></i><span style="left:12%" class="dim">2000s</span><span style="left:38%;bottom:98px;font-weight:650;color:#e9a23b">90s</span><span style="left:63%" class="dim">Rock</span><span style="left:87%" class="dim">Hot 100 hits</span></div>
+  <div class="dim" style="text-align:center">Drag the dial or use the arrow keys</div>
+</div></div></div>
+
+<div class="option pick" data-choice="c-guide" onclick="toggleSelect(this)"><div class="content">
+<h3>C. Programme guide</h3><p>A compact list with what's on now and what's next. Easiest to scan with many stations.</p>
+<div class="kr">
+  <div class="top"><span class="brand">K-Radio</span><span class="btn">New station</span></div>
+  <div class="row"><div class="play">❚❚</div><div class="name">90s</div><div class="grow">Losing My Religion <span class="dim">R.E.M.</span><div class="line"><i></i></div></div><div class="dim" style="width:170px">Next: Don't Speak</div></div>
+  <div class="row"><div class="play off">▶</div><div class="name">Rock</div><div class="grow">Numb <span class="dim">Linkin Park</span></div><div class="dim" style="width:170px">Next: Feeling This</div></div>
+  <div class="row"><div class="play off">▶</div><div class="name">Hot 100 hits</div><div class="grow">Titanium <span class="dim">David Guetta</span></div><div class="dim" style="width:170px">Next: Firework</div></div>
+  <div class="row"><div class="play off">▶</div><div class="name">2000s</div><div class="grow">Need You Now <span class="dim">Lady A</span></div><div class="dim" style="width:170px">Next: Umbrella</div></div>
+</div></div></div>
+
+</div>

@@ -1,0 +1,61 @@
+<style>
+.kr{background:#121110;color:#f1ece4;border-radius:12px;padding:22px;font-family:system-ui,sans-serif;font-size:14px;line-height:1.45;margin-top:12px}
+.kr *{box-sizing:border-box}
+.kr .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.kr .brand{font-weight:650;font-size:16px}
+.kr .dim{color:#a89f92}
+.kr .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.kr .f{margin-bottom:18px}
+.kr .f>b{display:block;margin-bottom:6px;font-weight:600}
+.kr .in{border:1px solid #4a443c;border-radius:8px;padding:8px 11px;display:inline-block;min-width:74px}
+.kr .in.wide{display:block}
+.kr .chip{display:inline-block;background:#2c2824;border-radius:7px;padding:5px 10px;margin:0 5px 6px 0}
+.kr .chip.add{background:none;border:1px dashed #5c554b;color:#a89f92}
+.kr .sw{display:inline-block;width:26px;height:26px;border-radius:7px;margin-right:7px}
+.kr .go{background:#e9a23b;color:#1a1206;border-radius:8px;padding:9px 16px;font-weight:650;display:inline-block}
+.kr .tile{border-radius:10px;padding:14px;min-height:104px;background:#8a3b2a;color:#fff;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:14px}
+.kr .tile b{font-size:21px}
+.kr .song{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #2a2622}
+.kr .note{border:1px solid #6b5520;border-radius:8px;padding:9px 11px;margin:12px 0}
+.kr .say{font-size:25px;line-height:1.75;font-weight:500;margin:8px 0 16px}
+.kr .say u{text-decoration:none;color:#e9a23b;border-bottom:2px solid #6b5520}
+.pick{margin:0 0 34px;display:block}.pick .content{width:100%}
+</style>
+<h2>Creating a station</h2>
+<p class="subtitle">Both make the same 90s station. The numbers are real, from your library. Click the one you prefer.</p>
+<div class="options">
+<div class="option pick" data-choice="form" onclick="toggleSelect(this)"><div class="content">
+<h3>A. Form with a live preview</h3><p>Every rule is visible. The right side updates as you change things.</p>
+<div class="kr">
+ <div class="top"><span class="brand">New station</span><span class="dim">Cancel</span></div>
+ <div class="cols">
+  <div>
+   <div class="f"><b>Name</b><span class="in wide">90s</span></div>
+   <div class="f"><b>Colour</b><i class="sw" style="background:#8a3b2a;outline:2px solid #f1ece4;outline-offset:2px"></i><i class="sw" style="background:#2d4a5c"></i><i class="sw" style="background:#6b5520"></i><i class="sw" style="background:#43563a"></i><i class="sw" style="background:#5a3a5c"></i></div>
+   <div class="f"><b>Years</b><span class="in">1990</span> to <span class="in">1999</span></div>
+   <div class="f"><b>Genres</b><span class="chip add">Any genre, or choose some</span></div>
+   <div class="f"><b>Never play</b><span class="chip">Soundtrack ×</span><span class="chip">Score ×</span><span class="chip">Musical ×</span><span class="chip add">Add</span></div>
+   <div class="f"><b>Before repeating</b>an artist <span class="in">1 hour</span> &nbsp; a song <span class="in">24 hours</span></div>
+   <span class="go">Create station</span>
+  </div>
+  <div>
+   <div class="tile"><b>90s</b><span>138 songs, 9.8 hours</span></div>
+   <div class="note">Less than 24 hours of music, so songs will repeat sooner than you asked.</div>
+   <div class="dim" style="margin:14px 0 6px">It could sound like this</div>
+   <div class="song"><span>Sunday Morning</span><span class="dim">No Doubt</span></div>
+   <div class="song"><span>Malted Milk</span><span class="dim">Eric Clapton</span></div>
+   <div class="song"><span>Mary Jane</span><span class="dim">Alanis Morissette</span></div>
+   <div class="song"><span>Throwing Stones</span><span class="dim">Paula Cole</span></div>
+   <div class="song"><span>Kiss Me</span><span class="dim">Sixpence None the Richer</span></div>
+  </div>
+ </div>
+</div></div></div>
+<div class="option pick" data-choice="sentence" onclick="toggleSelect(this)"><div class="content">
+<h3>B. One sentence</h3><p>Tap an orange part to change it. Repeat rules use the defaults unless you open them.</p>
+<div class="kr">
+ <div class="top"><span class="brand">New station</span><span class="dim">Cancel</span></div>
+ <div class="say">Play <u>any genre</u> from <u>1990 to 1999</u>, but never <u>soundtracks, scores or musicals</u>. Call it <u>90s</u>.</div>
+ <div class="dim" style="margin-bottom:18px">138 songs, 9.8 hours. Starts with Sunday Morning, Malted Milk, Mary Jane. &nbsp; <span style="color:#f1ece4">Repeat rules</span></div>
+ <span class="go">Create station</span>
+</div></div></div>
+</div>

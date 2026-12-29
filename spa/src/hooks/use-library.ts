@@ -38,6 +38,7 @@ function useLibraryMutation<T>(
     onSuccess: (data) => {
       queryClient.setQueryData(LIBRARY_KEY, data)
       queryClient.invalidateQueries({ queryKey: ["rule-options"] })
+      queryClient.invalidateQueries({ queryKey: ["favourites"] })
       queryClient.invalidateQueries({ queryKey: ["stations"] })
     },
   })
@@ -45,6 +46,21 @@ function useLibraryMutation<T>(
 
 export const useConnectLibrary = () =>
   useLibraryMutation(library.connect, "Library connected", true)
+
+export function useDisconnectLibrary() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    meta: { success: "Library disconnected" },
+    mutationFn: library.disconnect,
+    onSuccess: () => {
+      queryClient.setQueryData(LIBRARY_KEY, null)
+      queryClient.removeQueries({ queryKey: ["favourites"] })
+      queryClient.removeQueries({ queryKey: ["rule-options"] })
+      return queryClient.invalidateQueries({ queryKey: ["stations"] })
+    },
+  })
+}
 
 export const useRefreshLibrary = () =>
   useLibraryMutation<void>(library.refresh, "Library refreshed")

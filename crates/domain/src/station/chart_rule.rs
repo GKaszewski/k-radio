@@ -1,3 +1,4 @@
+use crate::chart::ChartPeriod;
 use crate::errors::DomainError;
 
 const LOWEST_POSITION: u8 = 100;
@@ -5,6 +6,7 @@ const LOWEST_POSITION: u8 = 100;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChartRule {
     peaked_at_least: u8,
+    period: ChartPeriod,
 }
 
 impl ChartRule {
@@ -14,7 +16,18 @@ impl ChartRule {
                 "a chart position is between 1 and {LOWEST_POSITION}"
             )));
         }
-        Ok(Self { peaked_at_least })
+        Ok(Self {
+            peaked_at_least,
+            period: ChartPeriod::default(),
+        })
+    }
+
+    pub fn during(self, period: ChartPeriod) -> Self {
+        Self { period, ..self }
+    }
+
+    pub fn period(&self) -> &ChartPeriod {
+        &self.period
     }
 
     pub fn peaked_at_least(&self) -> u8 {

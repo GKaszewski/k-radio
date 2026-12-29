@@ -49,9 +49,13 @@ export const Rules = z.object({
   artistRestMinutes: z.number(),
   songRestMinutes: z.number(),
   chartPeak: z.number().nullable(),
+  chartFrom: z.string().nullable(),
+  chartTo: z.string().nullable(),
 })
 
 export const OnAir = z.object({
+  trackId: z.string(),
+  leadArtist: z.string(),
   title: z.string(),
   artist: z.string(),
   album: z.string(),

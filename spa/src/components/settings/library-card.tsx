@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react"
 import { ConnectLibraryForm } from "./connect-library-form"
+import { DisconnectLibrary } from "./disconnect-library"
 import type { Library } from "@/api/schema"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -59,6 +60,7 @@ export function LibraryCard({ library }: { library: Library }) {
             </Button>
           </div>
           <ConnectLibraryForm library={library} />
+          <DisconnectLibrary />
         </CardContent>
       </Card>
     </>

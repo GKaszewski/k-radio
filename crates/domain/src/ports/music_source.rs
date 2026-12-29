@@ -39,6 +39,17 @@ pub trait PlayReportPort: Send + Sync {
     ) -> Result<(), DomainError>;
 }
 
+#[async_trait::async_trait]
+pub trait FavouritesPort: Send + Sync {
+    async fn favourites(&self, login: &LibraryLogin) -> Result<HashSet<TrackId>, DomainError>;
+    async fn mark(
+        &self,
+        login: &LibraryLogin,
+        id: &TrackId,
+        is_favourite: bool,
+    ) -> Result<(), DomainError>;
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DirectoryEntryId(pub String);
 

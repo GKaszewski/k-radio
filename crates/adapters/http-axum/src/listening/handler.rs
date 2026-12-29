@@ -21,8 +21,8 @@ use super::icy::IcyWeaver;
 
 const EXTENSION: &str = ".mp3";
 const TITLE_INTERVAL: usize = 16_000;
-const WAITING_CHUNKS: usize = 32;
-const STALLED_AFTER: Duration = Duration::from_secs(20);
+const WAITING_CHUNKS: usize = 8;
+const STALLED_AFTER: Duration = Duration::from_secs(10);
 const TRY_AGAIN_SECONDS: HeaderValue = HeaderValue::from_static("60");
 
 pub async fn handle_listen(

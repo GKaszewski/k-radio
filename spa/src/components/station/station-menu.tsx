@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import {
+  History,
   Link2,
   MoreVertical,
   Pencil,
@@ -75,6 +76,16 @@ export function StationMenu({ station }: { station: Station }) {
             }
           >
             <Pencil /> Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() =>
+              navigate({
+                to: "/stations/$id/history",
+                params: { id: station.id },
+              })
+            }
+          >
+            <History /> Recently played
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

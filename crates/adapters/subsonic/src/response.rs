@@ -25,6 +25,8 @@ pub struct Payload {
     pub playlists: PlaylistList,
     #[serde(default)]
     pub playlist: PlaylistContents,
+    #[serde(default)]
+    pub starred2: StarredSongs,
     pub user: Option<UserDetails>,
     #[serde(default)]
     pub internet_radio_stations: RadioList,
@@ -72,6 +74,17 @@ pub struct PlaylistEntry {
 pub struct UserDetails {
     #[serde(default)]
     pub admin_role: bool,
+}
+
+#[derive(Default, Deserialize)]
+pub struct StarredSongs {
+    #[serde(default)]
+    pub song: Vec<StarredSong>,
+}
+
+#[derive(Deserialize)]
+pub struct StarredSong {
+    pub id: String,
 }
 
 #[derive(Default, Deserialize)]

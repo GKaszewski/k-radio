@@ -22,7 +22,8 @@ pub use listening::{
     AiringLogPort, LinkSecretPort, ListeningLinkCommandPort, ListeningLinkQueryPort, PlayQueuePort,
 };
 pub use music_source::{
-    DirectoryEntryId, MusicCataloguePort, PlayReportPort, SongAudioPort, StationDirectoryPort,
+    DirectoryEntryId, FavouritesPort, MusicCataloguePort, PlayReportPort, SongAudioPort,
+    StationDirectoryPort,
 };
 pub use random::RandomPort;
 pub use station::{StationCommandPort, StationQueryPort};

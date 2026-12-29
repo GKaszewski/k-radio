@@ -6,7 +6,7 @@ fn rules() -> RulesBody {
         r#"{"playFrom":[{"kind":"artist","value":"R.E.M."},{"kind":"playlist","value":"p1"}],
             "firstYear":1990,"lastYear":1999,"genres":["Rock"],
             "neverPlay":[{"kind":"genre","value":"Score"}],
-            "artistRestMinutes":60,"songRestMinutes":1440,"chartPeak":40}"#,
+            "artistRestMinutes":60,"songRestMinutes":1440,"chartPeak":40,"chartFrom":"1998-06","chartTo":"1998-08"}"#,
     )
     .unwrap()
 }
@@ -42,6 +42,11 @@ fn nonsense_is_refused() {
         ..rules()
     };
     assert!(StationRules::try_from(endless).is_err());
+    let undecided = RulesBody {
+        chart_peak: None,
+        ..rules()
+    };
+    assert!(StationRules::try_from(undecided).is_err());
     let genre_source = RulesBody {
         play_from: vec![SelectorBody::Genre("Rock".into())],
         ..rules()

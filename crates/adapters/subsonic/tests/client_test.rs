@@ -10,7 +10,9 @@ use axum::routing::get;
 
 use domain::errors::DomainError;
 use domain::library::{LibraryAddress, LibraryLogin, PlaylistId};
-use domain::ports::{MusicCataloguePort, PlayReportPort, SongAudioPort, StationDirectoryPort};
+use domain::ports::{
+    FavouritesPort, MusicCataloguePort, PlayReportPort, SongAudioPort, StationDirectoryPort,
+};
 use domain::track::{Gain, Genre, TrackId};
 use subsonic::SubsonicClient;
 
@@ -37,6 +39,9 @@ async fn answer(
         ("stream", "gone") => failed(70, "data not found"),
         ("stream", _) => ([(CONTENT_TYPE, "audio/flac")], "fLaC-bytes").into_response(),
         ("getPlaylist", _) => ok(r#""playlist":{"id":"p","entry":[{"id":"a"},{"id":"b"}]}"#),
+        ("getStarred2", _) => {
+            ok(r#""starred2":{"song":[{"id":"a"},{"id":"b"}],"album":[{"id":"z"}]}"#)
+        }
         ("getUser", _) => ok(r#""user":{"adminRole":true}"#),
         ("getInternetRadioStations", _) => ok(r#""internetRadioStations":{"internetRadioStation":[
                 {"id":"r0","name":"Other","streamUrl":"http://other"},
@@ -211,4 +216,18 @@ async fn errors_do_not_contain_the_login() {
         !error.contains("listener") && !error.contains("t=") && !error.contains("127.0.0.1"),
         "{error}"
     );
+}
+
+#[tokio::test]
+async fn favourites_are_songs_only_and_can_be_marked_and_unmarked() {
+    let (login, requests) = server().await;
+    let favourites = client().favourites(&login).await.unwrap();
+    assert_eq!(favourites, [TrackId::new("a"), TrackId::new("b")].into());
+
+    let song = TrackId::new("c");
+    client().mark(&login, &song, true).await.unwrap();
+    client().mark(&login, &song, false).await.unwrap();
+    let requests = requests.lock().unwrap();
+    let sent = |at: usize| (requests[at].0.as_str(), requests[at].1["id"].as_str());
+    assert_eq!((sent(1), sent(2)), (("star", "c"), ("unstar", "c")));
 }

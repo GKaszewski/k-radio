@@ -1,3 +1,5 @@
+<img src="logo.png" alt="" width="120">
+
 # K-Radio
 
 Radio stations from your own music library. Connect Navidrome (or any other Subsonic server), describe a station ("the 90s", "rock", "this playlist"), and play it anywhere that accepts a stream address.
@@ -40,6 +42,13 @@ Each station has two links in its menu:
 Both are plain MP3 streams at 192 kbit/s, so VLC, car radios, TVs and phones can play them. Anyone with a link can listen, so treat the private one like a password. You can replace either link at any time.
 
 To see your stations in Feishin and other Navidrome apps, turn on **Show my stations in Navidrome** in the settings. This needs a Navidrome admin account.
+
+## Rediscover
+
+- **Heart** in the player: marks the song as a favourite in your library.
+- **Never play here** in the player: the station stops playing that artist. You can undo it, or change it later under Never play.
+- **Recently played** in a station's menu, or click the song in the player: what was on in the last 8 days.
+- **Time travel**: with charts turned on, choose the months a song was in the Billboard Hot 100, for example June to August 1998.
 
 ## Behind a proxy
 

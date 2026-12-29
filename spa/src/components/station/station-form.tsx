@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "@tanstack/react-router"
+import { ChartFields } from "./chart-fields"
 import { ColourPicker } from "./colour-picker"
 import { NumberField } from "./number-field"
 import { SelectorPicker } from "./selector-picker"
@@ -9,7 +10,7 @@ import type { RuleOptions, Rules, Station, StationRequest } from "@/api/schema"
 import { FormError } from "@/components/auth/form-error"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { buttonLook } from "@/lib/button-style"
 import { draftOf, problemWith } from "@/lib/station-draft"
@@ -126,11 +127,6 @@ export function StationForm(props: StationFormProps) {
                   }
                 />
               </div>
-              {problem && (
-                <p role="alert" className="text-sm">
-                  {problem}
-                </p>
-              )}
             </Field>
 
             <Field>
@@ -147,25 +143,7 @@ export function StationForm(props: StationFormProps) {
             </Field>
 
             {options.hasCharts && (
-              <Field>
-                <FieldLabel htmlFor="chart-peak">
-                  Billboard Hot 100, best position
-                </FieldLabel>
-                <NumberField
-                  id="chart-peak"
-                  label="Best chart position"
-                  placeholder="Off"
-                  max={100}
-                  value={rules.chartPeak}
-                  onChange={(peak) =>
-                    setRules({ chartPeak: peak ? Math.ceil(peak) : null })
-                  }
-                />
-                <FieldDescription>
-                  100 plays every hit, 10 only top ten hits. Leave it empty to
-                  ignore the charts.
-                </FieldDescription>
-              </Field>
+              <ChartFields rules={rules} onChange={setRules} />
             )}
 
             <Field>
@@ -215,6 +193,11 @@ export function StationForm(props: StationFormProps) {
               </div>
             </Field>
 
+            {problem && (
+              <p role="alert" className="text-sm">
+                {problem}
+              </p>
+            )}
             <FormError error={error} />
 
             <div className="flex gap-3">

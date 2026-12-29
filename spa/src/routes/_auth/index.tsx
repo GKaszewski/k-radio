@@ -1,14 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
-import { ConnectLibraryForm } from "@/components/settings/connect-library-form"
+import { FirstConnection } from "@/components/settings/first-connection"
 import { StationTile } from "@/components/station/station-tile"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Empty,
   EmptyContent,
@@ -55,23 +48,6 @@ function NewStationLink() {
       <Plus aria-hidden="true" />
       New station
     </Link>
-  )
-}
-
-function FirstConnection() {
-  return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader>
-        <CardTitle>Connect your music</CardTitle>
-        <CardDescription>
-          K-Radio plays from Navidrome or any other Subsonic server. Your files
-          are only read, never changed.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ConnectLibraryForm />
-      </CardContent>
-    </Card>
   )
 }
 

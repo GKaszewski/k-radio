@@ -7,7 +7,7 @@ use domain::chart::ChartEntry;
 use domain::errors::DomainError;
 use domain::ports::ChartPort;
 
-use crate::archive::{SavedEntry, best_positions};
+use crate::archive::{SavedEntry, best_by_month};
 
 const FRESH_FOR: Duration = Duration::from_secs(24 * 60 * 60);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -44,10 +44,13 @@ impl Hot100Chart {
             .bytes()
             .await
             .map_err(unavailable)?;
-        let entries = tokio::task::spawn_blocking(move || best_positions(&archive))
+        let entries = tokio::task::spawn_blocking(move || best_by_month(&archive))
             .await
             .map_err(unavailable)?
             .map_err(unavailable)?;
+        if entries.is_empty() {
+            return Err(unavailable("it holds no weeks"));
+        }
         self.save(&entries).await;
         Ok(entries)
     }

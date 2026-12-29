@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
-import { Radio, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
 import { PlayerBar } from "@/components/player/player-bar"
 import { PlayerProvider } from "@/components/player/player-provider"
 import { buttonLook } from "@/lib/button-style"
@@ -11,7 +11,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="mx-auto min-h-svh max-w-6xl px-4 pb-32 app-column lg:px-8">
         <header className="flex items-center justify-between py-5">
           <Link to="/" className="flex items-center gap-2 text-xl font-bold">
-            <Radio className="text-primary" aria-hidden="true" />
+            <img src="/logo192.png" alt="" className="size-10" />
             K-Radio
           </Link>
           <Link

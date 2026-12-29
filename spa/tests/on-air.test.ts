@@ -4,6 +4,8 @@ import { millisecondsUntilNextSong, progressOf } from "@/lib/on-air"
 
 const START = Date.parse("2026-12-29T12:00:00Z")
 const onAir = {
+  trackId: "1",
+  leadArtist: "Sixpence None the Richer",
   title: "Kiss Me",
   artist: "Sixpence None the Richer",
   album: "",

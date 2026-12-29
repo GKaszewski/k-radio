@@ -33,7 +33,7 @@ impl Track {
         self.genres.contains(genre)
     }
 
-    fn lead_artist(&self) -> &str {
+    pub fn lead_artist(&self) -> &str {
         self.credited_artists
             .first()
             .map(String::as_str)

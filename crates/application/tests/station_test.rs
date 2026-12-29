@@ -3,6 +3,8 @@ mod support;
 use std::collections::HashSet;
 use std::time::Duration;
 
+use application::library::use_cases::disconnect;
+use domain::chart::{ChartMonth, ChartPeriod};
 use domain::errors::DomainError;
 use domain::library::PlaylistId;
 use domain::listening::{LinkKind, Play};
@@ -10,7 +12,7 @@ use domain::station::{ChartRule, Source, StationRules, YearRange};
 use domain::testing::FakeLibrary;
 use domain::user::UserId;
 
-use support::{FakeEngine, draft, song, world, world_with};
+use support::{FakeEngine, draft, hear, song, world, world_with};
 
 const HOUR: Duration = Duration::from_secs(3600);
 
@@ -187,6 +189,64 @@ async fn a_chart_station_keeps_only_hits() {
     };
     let preview = world.service.preview(&world.user, &rules).await.unwrap();
     assert_eq!(preview.pool.tracks(), [song(1, 200)]);
+}
+
+#[tokio::test]
+async fn a_time_travel_station_keeps_only_hits_of_its_months() {
+    let world = world(vec![song(1, 200), song(2, 200)]);
+    let hits_of = async |year| {
+        let month = |month| Some(ChartMonth::new(year, month).unwrap());
+        let summer = ChartPeriod::new(month(6), month(8)).unwrap();
+        let rules = StationRules {
+            chart: Some(ChartRule::new(10).unwrap().during(summer)),
+            ..Default::default()
+        };
+        let preview = world.service.preview(&world.user, &rules).await.unwrap();
+        preview.pool.tracks().len()
+    };
+    assert_eq!((hits_of(1998).await, hits_of(1999).await), (1, 0));
+}
+
+#[tokio::test(start_paused = true)]
+async fn disconnecting_silences_every_station_but_keeps_them() {
+    let world = world(vec![song(1, 200)]);
+    let station = world.station().await;
+    let mut listener = world
+        .broadcaster
+        .join(&station, LinkKind::Private)
+        .await
+        .unwrap()
+        .unwrap();
+    let deps = disconnect::Deps {
+        connections: world.store.clone(),
+        stations: world.store.clone(),
+        directory: world.directory.clone(),
+        broadcaster: world.broadcaster.clone(),
+    };
+    disconnect::execute(&world.user, &deps).await.unwrap();
+
+    assert!(listener.next().await.is_none());
+    assert!(world.library.connection(&world.user).await.is_err());
+    assert_eq!(world.service.owned_by(&world.user).await.unwrap().len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn history_shows_the_newest_song_first_and_nothing_from_the_future() {
+    let world = world((1..=4).map(|marker| song(marker, 100)).collect());
+    let station = world.station().await;
+    let mut listener = world
+        .broadcaster
+        .join(&station, LinkKind::Private)
+        .await
+        .unwrap()
+        .unwrap();
+    hear(&mut listener, Duration::from_secs(250)).await;
+
+    let history = world.broadcaster.recently_aired(&station).await.unwrap();
+    let on_air = world.broadcaster.on_air(&station).await.unwrap().unwrap();
+    assert!(history.len() >= 3);
+    assert_eq!(history[0], on_air);
+    assert!(history.is_sorted_by(|newer, older| newer.starts_at > older.starts_at));
 }
 
 #[tokio::test(start_paused = true)]

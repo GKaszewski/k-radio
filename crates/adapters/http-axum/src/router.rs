@@ -1,7 +1,7 @@
 use axum::extract::DefaultBodyLimit;
 use axum::http::HeaderValue;
 use axum::http::StatusCode;
-use axum::routing::{get, patch, post};
+use axum::routing::{get, patch, post, put};
 use axum::{Json, Router};
 use tower_governor::GovernorError;
 use tower_governor::governor::GovernorConfigBuilder;
@@ -181,6 +181,11 @@ fn library_routes() -> Router<AppState> {
         .route("/refresh", post(library::handle_refresh))
         .route("/settings", patch(library::handle_settings))
         .route("/options", get(library::handle_options))
+        .route("/favourites", get(library::handle_favourites))
+        .route(
+            "/favourites/{id}",
+            put(library::handle_add_favourite).delete(library::handle_remove_favourite),
+        )
 }
 
 fn station_routes() -> Router<AppState> {
@@ -196,5 +201,6 @@ fn station_routes() -> Router<AppState> {
                 .put(stations::handle_update)
                 .delete(stations::handle_delete),
         )
+        .route("/{id}/history", get(stations::handle_history))
         .route("/{id}/links/{kind}", post(stations::handle_replace_link))
 }

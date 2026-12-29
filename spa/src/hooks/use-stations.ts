@@ -6,8 +6,10 @@ import {
 } from "@tanstack/react-query"
 import { stations } from "@/api/client"
 import { millisecondsUntilNextSong } from "@/lib/on-air"
+import { problemWith } from "@/lib/station-draft"
 import type { LinkKind, Rules, StationRequest } from "@/api/schema"
 
+const HISTORY_REFRESH_MS = 30_000
 const STATIONS_KEY = ["stations"] as const
 
 export function useStations() {
@@ -19,12 +21,21 @@ export function useStations() {
   })
 }
 
+export function useHistory(stationId: string) {
+  return useQuery({
+    queryKey: ["history", stationId],
+    queryFn: () => stations.history(stationId),
+    refetchInterval: HISTORY_REFRESH_MS,
+  })
+}
+
 export function usePreview(rules: Rules) {
   return useQuery({
     queryKey: ["preview", rules],
     queryFn: () => stations.preview(rules),
     placeholderData: keepPreviousData,
     retry: false,
+    enabled: problemWith(rules) === null,
   })
 }
 

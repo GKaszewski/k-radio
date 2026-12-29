@@ -16,6 +16,7 @@ import { Route as AuthIndexRouteImport } from './routes/_auth/index'
 import { Route as AuthSettingsRouteImport } from './routes/_auth/settings'
 import { Route as AuthStationsIdRouteImport } from './routes/_auth/stations.$id'
 import { Route as AuthStationsNewRouteImport } from './routes/_auth/stations.new'
+import { Route as AuthStationsIdHistoryRouteImport } from './routes/_auth/stations.$id_.history'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -51,6 +52,11 @@ const AuthStationsNewRoute = AuthStationsNewRouteImport.update({
   path: '/stations/new',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthStationsIdHistoryRoute = AuthStationsIdHistoryRouteImport.update({
+  id: '/stations/$id_/history',
+  path: '/stations/$id/history',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthIndexRoute
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthSettingsRoute
   '/stations/$id': typeof AuthStationsIdRoute
   '/stations/new': typeof AuthStationsNewRoute
+  '/stations/$id/history': typeof AuthStationsIdHistoryRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthIndexRoute
   '/stations/$id': typeof AuthStationsIdRoute
   '/stations/new': typeof AuthStationsNewRoute
+  '/stations/$id/history': typeof AuthStationsIdHistoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/_auth/': typeof AuthIndexRoute
   '/_auth/stations/$id': typeof AuthStationsIdRoute
   '/_auth/stations/new': typeof AuthStationsNewRoute
+  '/_auth/stations/$id_/history': typeof AuthStationsIdHistoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/stations/$id'
     | '/stations/new'
+    | '/stations/$id/history'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/stations/$id'
     | '/stations/new'
+    | '/stations/$id/history'
   id:
     | '__root__'
     | '/_auth'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '/_auth/'
     | '/_auth/stations/$id'
     | '/_auth/stations/new'
+    | '/_auth/stations/$id_/history'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -163,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthStationsNewRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/stations/$id_/history': {
+      id: '/_auth/stations/$id_/history'
+      path: '/stations/$id/history'
+      fullPath: '/stations/$id/history'
+      preLoaderRoute: typeof AuthStationsIdHistoryRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
@@ -171,6 +190,7 @@ interface AuthRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   AuthStationsIdRoute: typeof AuthStationsIdRoute
   AuthStationsNewRoute: typeof AuthStationsNewRoute
+  AuthStationsIdHistoryRoute: typeof AuthStationsIdHistoryRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -178,6 +198,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   AuthStationsIdRoute: AuthStationsIdRoute,
   AuthStationsNewRoute: AuthStationsNewRoute,
+  AuthStationsIdHistoryRoute: AuthStationsIdHistoryRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

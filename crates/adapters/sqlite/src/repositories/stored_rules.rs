@@ -2,6 +2,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+use domain::chart::{ChartMonth, ChartPeriod};
 use domain::errors::DomainError;
 use domain::library::PlaylistId;
 use domain::station::{ChartRule, Exclusion, Source, Spacing, StationRules, YearRange};
@@ -24,6 +25,8 @@ pub struct StoredRules {
     artist_seconds: u64,
     song_seconds: u64,
     chart_peak: Option<u8>,
+    chart_from: Option<(u16, u8)>,
+    chart_to: Option<(u16, u8)>,
 }
 
 impl From<&StationRules> for StoredRules {
@@ -40,6 +43,11 @@ impl From<&StationRules> for StoredRules {
             artist_seconds: rules.spacing.artist().as_secs(),
             song_seconds: rules.spacing.song().as_secs(),
             chart_peak: rules.chart.map(|chart| chart.peaked_at_least()),
+            chart_from: rules
+                .chart
+                .and_then(|chart| chart.period().from())
+                .map(pair),
+            chart_to: rules.chart.and_then(|chart| chart.period().to()).map(pair),
         }
     }
 }
@@ -48,6 +56,7 @@ impl TryFrom<StoredRules> for StationRules {
     type Error = DomainError;
 
     fn try_from(stored: StoredRules) -> Result<Self, DomainError> {
+        let period = ChartPeriod::new(month(stored.chart_from)?, month(stored.chart_to)?)?;
         Ok(Self {
             play_from: stored
                 .play_from
@@ -76,9 +85,23 @@ impl TryFrom<StoredRules> for StationRules {
                 Duration::from_secs(stored.artist_seconds),
                 Duration::from_secs(stored.song_seconds),
             )?,
-            chart: stored.chart_peak.map(ChartRule::new).transpose()?,
+            chart: stored
+                .chart_peak
+                .map(ChartRule::new)
+                .transpose()?
+                .map(|chart| chart.during(period)),
         })
     }
+}
+
+fn pair(month: ChartMonth) -> (u16, u8) {
+    (month.year(), month.month())
+}
+
+fn month(stored: Option<(u16, u8)>) -> Result<Option<ChartMonth>, DomainError> {
+    stored
+        .map(|(year, month)| ChartMonth::new(year, month))
+        .transpose()
 }
 
 fn source(source: &Source) -> Selector {

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { AccountCard } from "@/components/settings/account-card"
+import { FirstConnection } from "@/components/settings/first-connection"
 import { LibraryCard } from "@/components/settings/library-card"
 import { useLibrary } from "@/hooks/use-library"
 
@@ -14,6 +15,7 @@ function SettingsPage() {
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <h1 className="text-2xl font-bold">Settings</h1>
       {library && <LibraryCard library={library} />}
+      {library === null && <FirstConnection />}
       <AccountCard />
     </div>
   )

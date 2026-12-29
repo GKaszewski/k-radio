@@ -116,13 +116,18 @@ impl LibraryService {
         rules: &StationRules,
         tracks: &[Track],
     ) -> Result<HashMap<TrackId, u8>, DomainError> {
-        if rules.chart.is_none() {
+        let Some(chart) = rules.chart else {
             return Ok(HashMap::new());
-        }
+        };
         let index = self.chart_index().await?;
         Ok(tracks
             .iter()
-            .filter_map(|track| Some((track.id.clone(), index.peak_of(track)?)))
+            .filter_map(|track| {
+                Some((
+                    track.id.clone(),
+                    index.best_position(track, chart.period())?,
+                ))
+            })
             .collect())
     }
 

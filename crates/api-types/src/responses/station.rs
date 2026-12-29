@@ -6,8 +6,10 @@ use crate::requests::RulesBody;
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct OnAirResponse {
+    pub track_id: String,
     pub title: String,
     pub artist: String,
+    pub lead_artist: String,
     pub album: String,
     pub starts_at: DateTime<Utc>,
     pub duration_seconds: u64,

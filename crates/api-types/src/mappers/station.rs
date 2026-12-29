@@ -22,6 +22,8 @@ impl StationRequest {
 impl From<Airing> for OnAirResponse {
     fn from(airing: Airing) -> Self {
         Self {
+            track_id: airing.track.id.value().to_string(),
+            lead_artist: airing.track.lead_artist().to_string(),
             title: airing.track.title,
             artist: airing.track.artist,
             album: airing.track.album,

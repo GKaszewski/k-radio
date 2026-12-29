@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use domain::chart::{ChartMonth, ChartPeriod};
 use domain::library::PlaylistId;
 use domain::station::{ChartRule, Exclusion, Source, Spacing, StationRules, YearRange};
 use domain::track::Genre;
@@ -35,7 +36,7 @@ impl TryFrom<RulesBody> for StationRules {
                 minutes(body.artist_rest_minutes),
                 minutes(body.song_rest_minutes),
             )?,
-            chart: body.chart_peak.map(ChartRule::new).transpose()?,
+            chart: chart(body.chart_peak, body.chart_from, body.chart_to)?,
         })
     }
 }
@@ -76,6 +77,14 @@ impl From<&StationRules> for RulesBody {
             artist_rest_minutes: whole_minutes(rules.spacing.artist()) as u32,
             song_rest_minutes: whole_minutes(rules.spacing.song()) as u32,
             chart_peak: rules.chart.map(|chart| chart.peaked_at_least()),
+            chart_from: rules
+                .chart
+                .and_then(|chart| chart.period().from())
+                .map(|month| month.to_string()),
+            chart_to: rules
+                .chart
+                .and_then(|chart| chart.period().to())
+                .map(|month| month.to_string()),
         }
     }
 }
@@ -98,6 +107,22 @@ fn years(first: Option<u16>, last: Option<u16>) -> Result<Option<YearRange>, Api
             )?;
             Ok(Some(range))
         }
+    }
+}
+
+fn chart(
+    peak: Option<u8>,
+    from: Option<String>,
+    to: Option<String>,
+) -> Result<Option<ChartRule>, ApiValidationError> {
+    let month = |text: Option<String>| text.map(|text| ChartMonth::parse(&text)).transpose();
+    let period = ChartPeriod::new(month(from)?, month(to)?)?;
+    match peak {
+        Some(peak) => Ok(Some(ChartRule::new(peak)?.during(period))),
+        None if period == ChartPeriod::default() => Ok(None),
+        None => Err(ApiValidationError::Invalid(
+            "a chart period needs a chart position".into(),
+        )),
     }
 }
 

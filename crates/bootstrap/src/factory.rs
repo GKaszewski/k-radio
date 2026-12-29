@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use application::broadcast::{Broadcaster, BroadcasterDeps};
-use application::library::{LibraryService, LibraryServiceDeps};
+use application::library::{Favourites, LibraryService, LibraryServiceDeps};
 use application::plays::PlayReporter;
 use application::station::{StationDirectory, StationService, StationServiceDeps};
 use auth::{Argon2PasswordHasher, JwtAuthService, RandomLinkSecret};
@@ -115,6 +115,10 @@ pub async fn build(config: AppConfig) -> Result<App, StartupError> {
             tracks: libraries.clone(),
             cipher,
             service: library.clone(),
+            favourites: Arc::new(Favourites {
+                source: music.clone(),
+                library: library.clone(),
+            }),
             directory,
         },
         stations: station_service.clone(),

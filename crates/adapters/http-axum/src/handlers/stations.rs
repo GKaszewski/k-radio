@@ -69,6 +69,20 @@ pub async fn handle_get(
     Ok(Json(describe(&state, &user_id, station).await))
 }
 
+#[utoipa::path(get, path = "/api/v1/stations/{id}/history", tag = "stations",
+    security(("bearer" = [])), params(("id" = Uuid, Path)),
+    responses((status = 200, description = "Newest first", body = Vec<OnAirResponse>),
+        (status = 404, description = "No such station", body = ErrorResponse)))]
+pub async fn handle_history(
+    State(state): State<AppState>,
+    SessionUser(user_id): SessionUser,
+    PathId(id): PathId<StationId>,
+) -> Result<Json<Vec<OnAirResponse>>, ApiError> {
+    let station = state.stations.find(&user_id, &id).await?;
+    let airings = state.broadcaster.recently_aired(&station).await?;
+    Ok(Json(airings.into_iter().map(OnAirResponse::from).collect()))
+}
+
 #[utoipa::path(put, path = "/api/v1/stations/{id}", tag = "stations",
     security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = StationRequest,
     responses((status = 200, body = StationResponse),

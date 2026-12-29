@@ -13,7 +13,7 @@ use application::broadcast::{Broadcaster, BroadcasterDeps, Listener};
 use application::library::{LibraryService, LibraryServiceDeps};
 use application::plays::PlayReporter;
 use application::station::{StationDirectory, StationDraft, StationService, StationServiceDeps};
-use domain::chart::ChartEntry;
+use domain::chart::{ChartEntry, ChartMonth};
 use domain::errors::DomainError;
 use domain::library::{CredentialCipher, LibraryAddress, LibraryConnection};
 use domain::ports::{
@@ -117,7 +117,7 @@ impl ChartPort for FakeChart {
         Ok(vec![ChartEntry {
             title: "Song 1:200".into(),
             artist: "Artist 1".into(),
-            peak: 3,
+            best_by_month: vec![(ChartMonth::new(1998, 7).unwrap(), 3)],
         }])
     }
 }
@@ -131,6 +131,7 @@ pub struct World {
     pub broadcaster: Arc<Broadcaster>,
     pub service: StationService,
     pub reporter: PlayReporter,
+    pub directory: Arc<StationDirectory>,
     pub folder: tempfile::TempDir,
 }
 
@@ -203,7 +204,7 @@ pub fn world_with(tracks: Vec<Track>, engine: FakeEngine, music: FakeLibrary) ->
         random: Arc::new(FixedRandom(0)),
         library: library.clone(),
         broadcaster: broadcaster.clone(),
-        directory,
+        directory: directory.clone(),
         public_url: "http://radio.test".into(),
     });
     let reporter = PlayReporter {
@@ -221,6 +222,7 @@ pub fn world_with(tracks: Vec<Track>, engine: FakeEngine, music: FakeLibrary) ->
         broadcaster,
         service,
         reporter,
+        directory,
         folder,
     }
 }

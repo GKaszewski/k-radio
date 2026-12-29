@@ -20,6 +20,8 @@ pub struct RulesBody {
     pub artist_rest_minutes: u32,
     pub song_rest_minutes: u32,
     pub chart_peak: Option<u8>,
+    pub chart_from: Option<String>,
+    pub chart_to: Option<String>,
 }
 
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]

@@ -1,11 +1,12 @@
 use axum::Json;
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::http::StatusCode;
 
 use api_types::requests::{ConnectLibraryRequest, LibrarySettingsRequest};
 use api_types::responses::{ErrorResponse, LibraryResponse, PlaylistResponse, RuleOptionsResponse};
-use application::library::use_cases::{connect, options};
+use application::library::use_cases::{connect, disconnect, options};
 use domain::library::LibraryAddress;
+use domain::track::TrackId;
 use domain::user::UserId;
 
 use crate::errors::ApiError;
@@ -56,8 +57,13 @@ pub async fn handle_disconnect(
     State(state): State<AppState>,
     SessionUser(user_id): SessionUser,
 ) -> Result<StatusCode, ApiError> {
-    state.library.directory.leave_library(&user_id).await?;
-    state.library.connection_command.delete(&user_id).await?;
+    let deps = disconnect::Deps {
+        connections: state.library.connection_command,
+        stations: state.library.directory.stations.clone(),
+        directory: state.library.directory,
+        broadcaster: state.broadcaster,
+    };
+    disconnect::execute(&user_id, &deps).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -116,6 +122,56 @@ pub async fn handle_options(
             .collect(),
         has_charts: options.has_charts,
     }))
+}
+
+#[utoipa::path(get, path = "/api/v1/library/favourites", tag = "library",
+    security(("bearer" = [])),
+    responses((status = 200, description = "Ids of the favourite songs", body = Vec<String>)))]
+pub async fn handle_favourites(
+    State(state): State<AppState>,
+    SessionUser(user_id): SessionUser,
+) -> Result<Json<Vec<String>>, ApiError> {
+    let favourites = state.library.favourites.all(&user_id).await?;
+    Ok(Json(
+        favourites.iter().map(|id| id.value().to_string()).collect(),
+    ))
+}
+
+#[utoipa::path(put, path = "/api/v1/library/favourites/{id}", tag = "library",
+    security(("bearer" = [])), params(("id" = String, Path)),
+    responses((status = 204, description = "Now a favourite in the library")))]
+pub async fn handle_add_favourite(
+    State(state): State<AppState>,
+    SessionUser(user_id): SessionUser,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    mark(&state, &user_id, id, true).await
+}
+
+#[utoipa::path(delete, path = "/api/v1/library/favourites/{id}", tag = "library",
+    security(("bearer" = [])), params(("id" = String, Path)),
+    responses((status = 204, description = "No longer a favourite")))]
+pub async fn handle_remove_favourite(
+    State(state): State<AppState>,
+    SessionUser(user_id): SessionUser,
+    Path(id): Path<String>,
+) -> Result<StatusCode, ApiError> {
+    mark(&state, &user_id, id, false).await
+}
+
+async fn mark(
+    state: &AppState,
+    user_id: &UserId,
+    id: String,
+    is_favourite: bool,
+) -> Result<StatusCode, ApiError> {
+    let id = TrackId::new(id);
+    state
+        .library
+        .favourites
+        .mark(user_id, &id, is_favourite)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn describe(state: &AppState, user_id: &UserId) -> Result<Json<LibraryResponse>, ApiError> {

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::process::Command;
@@ -23,7 +23,7 @@ const SECOND_KEY: &str = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=";
 #[derive(Clone)]
 struct FakeNavidrome {
     folder: PathBuf,
-    calls: Arc<Mutex<Vec<String>>>,
+    starred: Arc<Mutex<HashSet<String>>>,
 }
 
 async fn navidrome(
@@ -31,7 +31,6 @@ async fn navidrome(
     Path(endpoint): Path<String>,
     Query(query): Query<HashMap<String, String>>,
 ) -> Response {
-    server.calls.lock().unwrap().push(endpoint.clone());
     let fields = match endpoint.as_str() {
         "stream" => {
             let file = server.folder.join(format!("{}.flac", query["id"]));
@@ -45,6 +44,19 @@ async fn navidrome(
                 })
                 .collect();
             json!({"status": "ok", "searchResult3": {"song": songs}})
+        }
+        "star" => {
+            server.starred.lock().unwrap().insert(query["id"].clone());
+            json!({"status": "ok"})
+        }
+        "unstar" => {
+            server.starred.lock().unwrap().remove(&query["id"]);
+            json!({"status": "ok"})
+        }
+        "getStarred2" => {
+            let starred = server.starred.lock().unwrap();
+            let songs: Vec<Value> = starred.iter().map(|id| json!({"id": id})).collect();
+            json!({"status": "ok", "starred2": {"song": songs}})
         }
         _ => json!({"status": "ok"}),
     };
@@ -88,7 +100,7 @@ impl Radio {
                 .route("/rest/{endpoint}", get(navidrome))
                 .with_state(FakeNavidrome {
                     folder: folder.path().to_path_buf(),
-                    calls: Arc::default(),
+                    starred: Arc::default(),
                 }),
         )
         .await;
@@ -285,4 +297,54 @@ async fn after_losing_the_key_stations_are_still_listed_and_links_can_be_replace
     assert_eq!(radio.call("POST", &path, None).await.0, StatusCode::OK);
     let (_, listed) = radio.call("GET", "/stations", None).await;
     assert!(listed[0]["privateUrl"].is_string());
+}
+
+#[tokio::test]
+async fn the_song_on_air_can_be_a_favourite_and_shows_in_the_history() {
+    let radio = Radio::start().await;
+    let station = radio.station().await;
+    let song = station["onAir"]["trackId"].as_str().unwrap();
+    let path = format!("/library/favourites/{song}");
+    assert_eq!(
+        radio.call("GET", "/library/favourites", None).await.1,
+        json!([])
+    );
+    assert_eq!(
+        radio.call("PUT", &path, None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        radio.call("GET", "/library/favourites", None).await.1,
+        json!([song])
+    );
+    assert_eq!(
+        radio.call("DELETE", &path, None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        radio.call("GET", "/library/favourites", None).await.1,
+        json!([])
+    );
+
+    let path = format!("/stations/{}/history", station["id"].as_str().unwrap());
+    let (_, history) = radio.call("GET", &path, None).await;
+    let songs = history.as_array().unwrap();
+    assert!(
+        songs.iter().any(|airing| airing["trackId"] == song),
+        "{history}"
+    );
+}
+
+#[tokio::test]
+async fn disconnecting_keeps_the_stations_and_takes_them_off_air() {
+    let radio = Radio::start().await;
+    radio.station().await;
+    let gone = radio.call("DELETE", "/library", None).await.0;
+    assert_eq!(gone, StatusCode::NO_CONTENT);
+    assert_eq!(
+        radio.call("GET", "/library", None).await.0,
+        StatusCode::NOT_FOUND
+    );
+    let (_, stations) = radio.call("GET", "/stations", None).await;
+    assert_eq!(stations.as_array().unwrap().len(), 1);
 }

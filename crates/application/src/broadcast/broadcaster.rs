@@ -24,6 +24,7 @@ use super::loader::{LoadedSong, SongLoader};
 use super::show::Show;
 
 const REMEMBERED_DAYS: i64 = 8;
+const HISTORY_SONGS: usize = 100;
 
 pub struct BroadcasterDeps {
     pub library: Arc<LibraryService>,
@@ -81,6 +82,18 @@ impl Broadcaster {
                     .await
             }
         }
+    }
+
+    pub async fn recently_aired(&self, station: &Station) -> Result<Vec<Airing>, DomainError> {
+        let now = self.clock.now();
+        let earliest = now - TimeDelta::days(REMEMBERED_DAYS);
+        let airings = self.airings.since(&station.id, earliest).await?;
+        Ok(airings
+            .into_iter()
+            .rev()
+            .filter(|airing| airing.starts_at <= now)
+            .take(HISTORY_SONGS)
+            .collect())
     }
 
     pub async fn join(

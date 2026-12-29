@@ -3,6 +3,7 @@ use std::time::Duration;
 use chrono::{DateTime, TimeDelta, Utc};
 use sqlx::SqlitePool;
 
+use domain::chart::{ChartMonth, ChartPeriod};
 use domain::errors::DomainError;
 use domain::library::{EncryptedCredential, LibraryAddress, LibraryConnection, PlaylistId};
 use domain::listening::{LinkDigest, LinkKind, ListeningLink, Play};
@@ -50,6 +51,11 @@ async fn connected_user(pool: &SqlitePool) -> UserId {
     user.id().clone()
 }
 
+fn summer_of_1998() -> ChartPeriod {
+    let month = |text| Some(ChartMonth::parse(text).unwrap());
+    ChartPeriod::new(month("1998-06"), month("1998-08")).unwrap()
+}
+
 fn station(owner: &UserId) -> Station {
     let rules = StationRules {
         play_from: vec![
@@ -64,7 +70,7 @@ fn station(owner: &UserId) -> Station {
             Exclusion::Playlist(PlaylistId::new("p2")),
         ],
         spacing: Spacing::new(Duration::from_secs(60), Duration::from_secs(7200)).unwrap(),
-        chart: Some(ChartRule::new(40).unwrap()),
+        chart: Some(ChartRule::new(40).unwrap().during(summer_of_1998())),
     };
     Station::new(
         owner.clone(),
@@ -283,4 +289,22 @@ async fn postponed_plays_wait_for_their_time() {
             .unwrap()
             .is_empty()
     );
+}
+
+#[tokio::test]
+async fn rules_saved_before_chart_periods_existed_still_load() {
+    let (_folder, pool) = database().await;
+    let owner = connected_user(&pool).await;
+    let stations = SqliteStationRepository::new(pool.clone());
+    let mut station = station(&owner);
+    StationCommandPort::save(&stations, &station).await.unwrap();
+    sqlx::query("UPDATE stations SET rules = json_remove(rules, '$.chart_from', '$.chart_to')")
+        .execute(&pool)
+        .await
+        .unwrap();
+    station.rules.chart = Some(ChartRule::new(40).unwrap());
+    let loaded = StationQueryPort::find(&stations, &station.id)
+        .await
+        .unwrap();
+    assert_eq!(loaded.unwrap().rules, station.rules);
 }

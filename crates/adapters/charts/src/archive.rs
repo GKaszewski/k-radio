@@ -1,11 +1,14 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use domain::chart::ChartEntry;
+use domain::chart::{ChartEntry, ChartMonth};
+
+const YEAR_AND_MONTH: usize = "1998-06".len();
 
 #[derive(Deserialize)]
 struct Week {
+    date: String,
     data: Vec<Row>,
 }
 
@@ -14,36 +17,52 @@ struct Row {
     song: String,
     artist: String,
     this_week: u8,
-    peak_position: Option<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
-pub struct SavedEntry(String, String, u8);
+pub struct SavedEntry(String, String, Vec<(u16, u8, u8)>);
 
 impl From<SavedEntry> for ChartEntry {
-    fn from(SavedEntry(title, artist, peak): SavedEntry) -> Self {
+    fn from(SavedEntry(title, artist, months): SavedEntry) -> Self {
         Self {
             title,
             artist,
-            peak,
+            best_by_month: months
+                .into_iter()
+                .filter_map(|(year, month, best)| Some((ChartMonth::new(year, month).ok()?, best)))
+                .collect(),
         }
     }
 }
 
-pub fn best_positions(archive: &[u8]) -> serde_json::Result<Vec<SavedEntry>> {
+pub fn best_by_month(archive: &[u8]) -> serde_json::Result<Vec<SavedEntry>> {
     let weeks: Vec<Week> = serde_json::from_slice(archive)?;
-    let mut peaks: HashMap<(String, String), u8> = HashMap::new();
-    for row in weeks.into_iter().flat_map(|week| week.data) {
-        let peak = row
-            .peak_position
-            .map_or(row.this_week, |peak| peak.min(row.this_week));
-        peaks
-            .entry((row.song, row.artist))
-            .and_modify(|best| *best = peak.min(*best))
-            .or_insert(peak);
+    let mut songs: HashMap<(String, String), BTreeMap<ChartMonth, u8>> = HashMap::new();
+    for week in weeks {
+        let Some(month) = month_of(&week.date) else {
+            continue;
+        };
+        for row in week.data {
+            songs
+                .entry((row.song, row.artist))
+                .or_default()
+                .entry(month)
+                .and_modify(|best| *best = row.this_week.min(*best))
+                .or_insert(row.this_week);
+        }
     }
-    Ok(peaks
+    Ok(songs
         .into_iter()
-        .map(|((title, artist), peak)| SavedEntry(title, artist, peak))
+        .map(|((title, artist), months)| {
+            let months = months
+                .into_iter()
+                .map(|(month, best)| (month.year(), month.month(), best))
+                .collect();
+            SavedEntry(title, artist, months)
+        })
         .collect())
+}
+
+fn month_of(date: &str) -> Option<ChartMonth> {
+    ChartMonth::parse(date.get(..YEAR_AND_MONTH)?).ok()
 }

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use application::broadcast::Broadcaster;
-use application::library::LibraryService;
+use application::library::{Favourites, LibraryService};
 use application::station::{StationDirectory, StationService};
 use config::{AuthConfig, ServerConfig};
 use domain::library::CredentialCipher;
@@ -30,6 +30,7 @@ pub struct LibraryState {
     pub tracks: Arc<dyn TrackCachePort>,
     pub cipher: Arc<dyn CredentialCipher>,
     pub service: Arc<LibraryService>,
+    pub favourites: Arc<Favourites>,
     pub directory: Arc<StationDirectory>,
 }
 

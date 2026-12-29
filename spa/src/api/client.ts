@@ -1,10 +1,11 @@
 import axios, { AxiosError } from "axios"
 import type { InternalAxiosRequestConfig } from "axios"
-import type { z } from "zod"
+import { z } from "zod"
 import {
   ErrorResponse,
   LibraryResponse,
   LinkResponse,
+  OnAir,
   PreviewResponse,
   RefreshedResponse,
   RuleOptionsResponse,
@@ -167,10 +168,22 @@ export const library = {
   change: (body: LibrarySettingsRequest) =>
     request("patch", "/api/v1/library/settings", LibraryResponse, body),
   options: () => request("get", "/api/v1/library/options", RuleOptionsResponse),
+  disconnect: () => requestVoid("delete", "/api/v1/library"),
+  favourites: () =>
+    request("get", "/api/v1/library/favourites", z.array(z.string())),
+  markFavourite: (trackId: string, isFavourite: boolean) =>
+    requestVoid(
+      isFavourite ? "put" : "delete",
+      `/api/v1/library/favourites/${encodeURIComponent(trackId)}`
+    ),
 }
 
 export const stations = {
   list: () => request("get", "/api/v1/stations", StationResponse.array()),
+  get: (id: string) =>
+    request("get", `/api/v1/stations/${id}`, StationResponse),
+  history: (id: string) =>
+    request("get", `/api/v1/stations/${id}/history`, OnAir.array()),
   create: (body: StationRequest) =>
     request("post", "/api/v1/stations", StationResponse, body),
   update: (id: string, body: StationRequest) =>

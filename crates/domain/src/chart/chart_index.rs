@@ -4,6 +4,8 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::track::Track;
 
+use super::{ChartMonth, ChartPeriod};
+
 const ARTIST_SEPARATORS: [&str; 9] = [
     ",",
     " & ",
@@ -17,30 +19,37 @@ const ARTIST_SEPARATORS: [&str; 9] = [
 ];
 const TITLE_ENDINGS: [&str; 5] = ["(", "[", " feat. ", " ft. ", " featuring "];
 
+type Positions = Vec<(ChartMonth, u8)>;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChartEntry {
     pub title: String,
     pub artist: String,
-    pub peak: u8,
+    pub best_by_month: Vec<(ChartMonth, u8)>,
 }
 
 #[derive(Debug, Default)]
-pub struct ChartIndex(HashMap<(String, String), u8>);
+pub struct ChartIndex(HashMap<(String, String), Positions>);
 
 impl ChartIndex {
     pub fn new(entries: Vec<ChartEntry>) -> Self {
-        let mut peaks: HashMap<(String, String), u8> = HashMap::new();
+        let mut positions: HashMap<(String, String), Positions> = HashMap::new();
         for entry in entries {
-            peaks
+            positions
                 .entry(simplify(&entry.title, &entry.artist))
-                .and_modify(|best| *best = entry.peak.min(*best))
-                .or_insert(entry.peak);
+                .or_default()
+                .extend(entry.best_by_month);
         }
-        Self(peaks)
+        Self(positions)
     }
 
-    pub fn peak_of(&self, track: &Track) -> Option<u8> {
-        self.0.get(&simplify(&track.title, &track.artist)).copied()
+    pub fn best_position(&self, track: &Track, period: &ChartPeriod) -> Option<u8> {
+        self.0
+            .get(&simplify(&track.title, &track.artist))?
+            .iter()
+            .filter(|(month, _)| period.contains(*month))
+            .map(|(_, position)| *position)
+            .min()
     }
 }
 

@@ -1,11 +1,15 @@
-import { Play, Square } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { Ban, Play, Square } from "lucide-react"
+import { FavouriteButton } from "./favourite-button"
 import { usePlayer } from "./player-context"
 import type { PlayerStatus } from "./player-context"
 import type { OnAir } from "@/api/schema"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { useBanArtist } from "@/hooks/use-ban-artist"
 import { useNow } from "@/hooks/use-now"
 import { progressOf } from "@/lib/on-air"
+import { cn } from "@/lib/utils"
 
 const STATUS_TEXT: Record<PlayerStatus, string> = {
   stopped: "Stopped",
@@ -16,6 +20,7 @@ const STATUS_TEXT: Record<PlayerStatus, string> = {
 
 export function PlayerBar() {
   const { station, status, play, stop } = usePlayer()
+  const ban = useBanArtist()
   if (!station) return null
 
   const isOn = status === "playing" || status === "connecting"
@@ -35,7 +40,12 @@ export function PlayerBar() {
         >
           {isOn ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
         </Button>
-        <div className="min-w-0 flex-1">
+        <Link
+          to="/stations/$id/history"
+          params={{ id: station.id }}
+          title="Recently played"
+          className="min-w-0 flex-1 rounded-lg outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+        >
           <p className="truncate font-medium">
             {station.onAir?.title ?? station.name}
           </p>
@@ -44,10 +54,34 @@ export function PlayerBar() {
               ? `${station.onAir.artist} on ${station.name}`
               : "Off air"}
           </p>
-        </div>
+        </Link>
+        {station.onAir && (
+          <div className="flex shrink-0 gap-1">
+            <FavouriteButton song={station.onAir} />
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label={`Never play ${station.onAir.leadArtist} on ${station.name}`}
+              title={`Never play ${station.onAir.leadArtist} here`}
+              disabled={ban.isPending}
+              onClick={() =>
+                station.onAir &&
+                ban.mutate({
+                  stationId: station.id,
+                  artist: station.onAir.leadArtist,
+                })
+              }
+            >
+              <Ban aria-hidden="true" />
+            </Button>
+          </div>
+        )}
         <p
           role="status"
-          className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground"
+          className={cn(
+            "flex shrink-0 items-center gap-2 text-sm text-muted-foreground",
+            status !== "failed" && "max-sm:sr-only"
+          )}
         >
           {status === "connecting" && <Spinner />}
           {STATUS_TEXT[status]}

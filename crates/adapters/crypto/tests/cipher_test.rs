@@ -1,3 +1,4 @@
+use base64::Engine;
 use domain::library::{CredentialCipher, EncryptedCredential};
 
 use crypto::ChaChaCredentialCipher;
@@ -74,4 +75,13 @@ fn a_key_that_is_not_32_bytes_is_refused_at_construction() {
     assert!(ChaChaCredentialCipher::new("dGhpcyBpcyB0b28gc2hvcnQ=").is_err());
     assert!(ChaChaCredentialCipher::new("not-base64!!").is_err());
     assert!(ChaChaCredentialCipher::new("").is_err());
+}
+
+#[test]
+fn a_credential_stored_by_an_older_release_still_opens() {
+    let stored = base64::engine::general_purpose::STANDARD
+        .decode("nfc/upyr56N5jWZC3QIJo/tw5F7LfI1lTti+/F/8VNl6ay27xRSqvAEdrq1ZBPc=")
+        .unwrap();
+    let credential = EncryptedCredential::from_persistence(stored);
+    assert_eq!(cipher().decrypt(&credential).unwrap(), b"hunter2");
 }

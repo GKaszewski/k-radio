@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use rand::Rng;
+use rand::RngExt;
 
 use domain::ports::{ClockPort, RandomPort};
 

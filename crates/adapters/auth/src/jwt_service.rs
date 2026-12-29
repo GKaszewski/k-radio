@@ -13,7 +13,8 @@ struct Claims {
 }
 
 pub struct JwtAuthService {
-    secret: String,
+    signing_key: EncodingKey,
+    checking_key: DecodingKey,
     ttl_seconds: i64,
 }
 
@@ -25,8 +26,11 @@ impl JwtAuthService {
             .filter(|s| !s.is_empty())
             .ok_or_else(|| DomainError::InvalidInput("JWT secret must be configured".into()))?;
 
+        let unusable = |_| DomainError::InvalidInput("the JWT secret is not usable".into());
+
         Ok(Self {
-            secret,
+            signing_key: EncodingKey::from_secret(secret.as_bytes()).map_err(unusable)?,
+            checking_key: DecodingKey::from_secret(secret.as_bytes()).map_err(unusable)?,
             ttl_seconds: config.access_token_ttl_seconds as i64,
         })
     }
@@ -42,23 +46,16 @@ impl domain::ports::AuthServicePort for JwtAuthService {
             exp: expires_at.timestamp() as u64,
         };
 
-        let token = jsonwebtoken::encode(
-            &Header::default(),
-            &claims,
-            &EncodingKey::from_secret(self.secret.as_bytes()),
-        )
-        .map_err(|e| DomainError::InvalidInput(format!("failed to generate token: {e}")))?;
+        let token = jsonwebtoken::encode(&Header::default(), &claims, &self.signing_key)
+            .map_err(|e| DomainError::InvalidInput(format!("failed to generate token: {e}")))?;
 
         Ok(GeneratedToken::new(token, expires_at))
     }
 
     async fn validate_token(&self, token: &str) -> Result<UserId, DomainError> {
-        let data = jsonwebtoken::decode::<Claims>(
-            token,
-            &DecodingKey::from_secret(self.secret.as_bytes()),
-            &Validation::default(),
-        )
-        .map_err(|_| DomainError::Unauthorized("invalid or expired token".into()))?;
+        let data =
+            jsonwebtoken::decode::<Claims>(token, &self.checking_key, &Validation::default())
+                .map_err(|_| DomainError::Unauthorized("invalid or expired token".into()))?;
 
         let uuid: uuid::Uuid = data
             .claims

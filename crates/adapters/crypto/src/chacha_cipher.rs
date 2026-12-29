@@ -1,6 +1,6 @@
 use base64::Engine;
-use chacha20poly1305::aead::{Aead, KeyInit, OsRng, rand_core::RngCore};
-use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
+use chacha20poly1305::aead::{Aead, Generate, KeyInit};
+use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 
 use domain::errors::DomainError;
 use domain::library::{CredentialCipher, EncryptedCredential};
@@ -20,31 +20,28 @@ impl ChaChaCredentialCipher {
                 DomainError::InvalidInput("credential encryption key must be base64".into())
             })?;
 
-        if key_bytes.len() != KEY_BYTES {
-            return Err(DomainError::InvalidInput(format!(
+        let cipher = XChaCha20Poly1305::new_from_slice(&key_bytes).map_err(|_| {
+            DomainError::InvalidInput(format!(
                 "credential encryption key must decode to {KEY_BYTES} bytes, got {}",
                 key_bytes.len()
-            )));
-        }
+            ))
+        })?;
 
-        Ok(Self {
-            cipher: XChaCha20Poly1305::new(Key::from_slice(&key_bytes)),
-        })
+        Ok(Self { cipher })
     }
 }
 
 impl CredentialCipher for ChaChaCredentialCipher {
     fn encrypt(&self, plaintext: &[u8]) -> Result<EncryptedCredential, DomainError> {
-        let mut nonce_bytes = [0u8; NONCE_BYTES];
-        OsRng.fill_bytes(&mut nonce_bytes);
-        let nonce = XNonce::from_slice(&nonce_bytes);
+        let nonce = XNonce::try_generate()
+            .map_err(|_| DomainError::InvalidInput("failed to encrypt credential".into()))?;
 
         let ciphertext = self
             .cipher
-            .encrypt(nonce, plaintext)
+            .encrypt(&nonce, plaintext)
             .map_err(|_| DomainError::InvalidInput("failed to encrypt credential".into()))?;
 
-        let mut sealed = nonce_bytes.to_vec();
+        let mut sealed = nonce.to_vec();
         sealed.extend_from_slice(&ciphertext);
 
         Ok(EncryptedCredential::from_persistence(sealed))
@@ -60,9 +57,11 @@ impl CredentialCipher for ChaChaCredentialCipher {
         }
 
         let (nonce_bytes, ciphertext) = sealed.split_at(NONCE_BYTES);
+        let unreadable = || DomainError::InvalidInput("failed to decrypt credential".into());
+        let nonce = XNonce::try_from(nonce_bytes).map_err(|_| unreadable())?;
 
         self.cipher
-            .decrypt(XNonce::from_slice(nonce_bytes), ciphertext)
-            .map_err(|_| DomainError::InvalidInput("failed to decrypt credential".into()))
+            .decrypt(&nonce, ciphertext)
+            .map_err(|_| unreadable())
     }
 }

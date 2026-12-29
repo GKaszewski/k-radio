@@ -20,3 +20,11 @@ fn a_digest_is_stable_and_does_not_show_the_secret() {
     assert_ne!(digest, RandomLinkSecret.digest("Secret"));
     assert!(!digest.value().contains("secret"));
 }
+
+#[test]
+fn a_link_made_by_an_older_release_still_works() {
+    assert_eq!(
+        RandomLinkSecret.digest("secret").value(),
+        "K7gNU3sdo-OL0wNhqoVWhr3g6s1xYv72ol_pe_Unols"
+    );
+}

@@ -12,8 +12,8 @@ use utoipa::OpenApi;
 use utoipa_scalar::{Scalar, Servable};
 
 use crate::errors::{INTERNAL_ERROR, NOT_FOUND, TOO_MANY_REQUESTS, refuse};
-use crate::handlers::{auth, library, server, stations, users};
-use crate::listening::{handle_listen, handle_probe};
+use crate::handlers::{auth, library, server, station_list, stations, users};
+use crate::listening::{handle_listen, handle_probe, handle_station_list};
 use crate::openapi::ApiDoc;
 use crate::state::AppState;
 
@@ -41,7 +41,9 @@ pub fn build_router(state: AppState) -> Router {
 }
 
 fn listening_routes() -> Router<AppState> {
-    Router::new().route("/listen/{file}", get(handle_listen).head(handle_probe))
+    Router::new()
+        .route("/listen/{file}", get(handle_listen).head(handle_probe))
+        .route("/playlist/{file}", get(handle_station_list))
 }
 
 const ONE_SECOND_IN_MILLIS: u64 = 1000;
@@ -170,6 +172,10 @@ fn api_routes() -> Router<AppState> {
         .nest("/users", user_routes())
         .nest("/library", library_routes())
         .nest("/stations", station_routes())
+        .route(
+            "/station-list",
+            get(station_list::handle_get).post(station_list::handle_replace),
+        )
 }
 
 fn auth_routes() -> Router<AppState> {

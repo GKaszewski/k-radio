@@ -180,6 +180,15 @@
     "disconnectText": "Stacje zostaną, ale będą poza anteną, dopóki nie podłączysz biblioteki ponownie. Oba ustawienia słuchania wrócą do wartości domyślnych, więc odtworzenia znów będą liczone. Twoja muzyka pozostanie nietknięta.",
     "disconnectConfirm": "Odłącz"
   },
+  "playlist": {
+    "title": "Playlista dla telewizorów i odtwarzaczy",
+    "text": "Jeden link ze wszystkimi stacjami, dla Kodi, VLC i innych odtwarzaczy. Nowe stacje pojawią się, gdy odtwarzacz ponownie otworzy link. Zachowaj go dla siebie: każdy, kto go ma, może słuchać Twoich stacji.",
+    "create": "Utwórz link",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano link do playlisty",
+    "replaceTitle": "Zmienić link do playlisty?",
+    "replaceText": "Odtwarzacze ze starym linkiem nie wczytają już listy. Stacje, które już zapisały, będą grać, dopóki nie zmienisz ich prywatnych linków."
+  },
   "settings": {
     "language": "Język",
     "account": "Konto",
@@ -200,7 +209,8 @@
     "stationCreated": "Jesteśmy na antenie!",
     "stationSaved": "Stacja zapisana",
     "stationDeleted": "Stacja usunięta",
-    "linkReplaced": "Utworzono nowy link, stary już nie działa"
+    "linkReplaced": "Utworzono nowy link, stary już nie działa",
+    "playlistReady": "Utworzono link do playlisty"
   },
   "errors": {
     "unreachable": "Nie można połączyć się z serwerem. Sprawdź połączenie.",

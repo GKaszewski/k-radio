@@ -5,11 +5,12 @@ use chrono::{DateTime, Utc};
 
 use crate::errors::DomainError;
 use crate::library::LibraryConnection;
-use crate::listening::{LinkDigest, LinkKind, ListeningLink, Play, PlayId};
+use crate::listening::{LinkDigest, LinkKind, ListeningLink, Play, PlayId, StationListLink};
 use crate::ports::{
     AiringLogPort, DirectoryEntryId, LibraryConnectionCommandPort, LibraryConnectionQueryPort,
     ListeningLinkCommandPort, ListeningLinkQueryPort, MeasuredGainPort, PlayQueuePort,
-    StationCommandPort, StationQueryPort, TrackCachePort, UserCommandPort, UserQueryPort,
+    StationCommandPort, StationListLinkPort, StationQueryPort, TrackCachePort, UserCommandPort,
+    UserQueryPort,
 };
 use crate::station::{Station, StationId};
 use crate::timeline::Airing;
@@ -27,6 +28,7 @@ pub struct InMemoryStore {
     pub stations: Mutex<Vec<Station>>,
     pub directory: Mutex<HashMap<StationId, DirectoryEntryId>>,
     pub links: Mutex<HashMap<(StationId, LinkKind), ListeningLink>>,
+    pub list_links: Mutex<HashMap<UserId, StationListLink>>,
     pub airings: Mutex<Vec<(StationId, Airing)>>,
     pub plays: Mutex<Vec<(DateTime<Utc>, Play)>>,
 }
@@ -226,6 +228,27 @@ impl ListeningLinkQueryPort for InMemoryStore {
     ) -> Result<Option<ListeningLink>, DomainError> {
         let key = (station_id.clone(), kind);
         Ok(self.links.lock().unwrap().get(&key).cloned())
+    }
+}
+
+#[async_trait::async_trait]
+impl StationListLinkPort for InMemoryStore {
+    async fn save(&self, link: &StationListLink) -> Result<(), DomainError> {
+        let mut links = self.list_links.lock().unwrap();
+        links.insert(link.owner.clone(), link.clone());
+        Ok(())
+    }
+
+    async fn find_by_digest(
+        &self,
+        digest: &LinkDigest,
+    ) -> Result<Option<StationListLink>, DomainError> {
+        let links = self.list_links.lock().unwrap();
+        Ok(links.values().find(|link| link.digest == *digest).cloned())
+    }
+
+    async fn find(&self, owner: &UserId) -> Result<Option<StationListLink>, DomainError> {
+        Ok(self.list_links.lock().unwrap().get(owner).cloned())
     }
 }
 

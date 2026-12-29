@@ -40,7 +40,10 @@ use crate::handlers;
         handlers::stations::handle_update,
         handlers::stations::handle_delete,
         handlers::stations::handle_replace_link,
+        handlers::station_list::handle_get,
+        handlers::station_list::handle_replace,
         crate::listening::handler::handle_listen,
+        crate::listening::station_list::handle_station_list,
     ),
     modifiers(&SecurityAddon)
 )]

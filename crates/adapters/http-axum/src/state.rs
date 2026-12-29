@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use application::broadcast::Broadcaster;
 use application::library::{Favourites, LibraryService};
-use application::station::{StationDirectory, StationService};
+use application::station::{StationDirectory, StationList, StationService};
 use config::{AuthConfig, ServerConfig};
 use domain::library::CredentialCipher;
 use domain::ports::{
@@ -39,6 +39,7 @@ pub struct AppState {
     pub auth: AuthState,
     pub library: LibraryState,
     pub stations: Arc<StationService>,
+    pub station_list: Arc<StationList>,
     pub broadcaster: Arc<Broadcaster>,
     pub server: ServerConfig,
 }

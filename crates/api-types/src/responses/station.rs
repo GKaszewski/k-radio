@@ -36,6 +36,12 @@ pub struct LinkResponse {
 
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
+pub struct StationListResponse {
+    pub url: Option<String>,
+}
+
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct SampleSongResponse {
     pub title: String,
     pub artist: String,

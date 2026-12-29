@@ -393,3 +393,29 @@ async fn the_api_description_is_complete() {
     assert_eq!(ids.len(), operations.len());
     assert!(operations.iter().all(|it| it["summary"].is_string()));
 }
+
+#[tokio::test]
+async fn one_playlist_link_holds_every_station() {
+    let radio = Radio::start().await;
+    let station = radio.station().await;
+    let (_, none) = radio.call("GET", "/station-list", None).await;
+    assert_eq!(none["url"], Value::Null);
+
+    let (status, link) = radio.call("POST", "/station-list", None).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, shown) = radio.call("GET", "/station-list", None).await;
+    assert_eq!(shown["url"], link["url"]);
+
+    let request = radio.http.get(radio.local(&link["url"]));
+    let response = request.send().await.unwrap();
+    let kind = &response.headers()["content-type"];
+    assert_eq!(kind, "audio/x-mpegurl; charset=utf-8");
+    let expected = format!(
+        "#EXTM3U\n#EXTINF:-1,90s\n{}\n",
+        station["privateUrl"].as_str().unwrap()
+    );
+    assert_eq!(response.text().await.unwrap(), expected);
+
+    let wrong = radio.http.get(format!("{}/playlist/guess.m3u", radio.url));
+    assert_eq!(wrong.send().await.unwrap().status(), StatusCode::NOT_FOUND);
+}

@@ -41,6 +41,8 @@ Each station has two links in its menu:
 
 Both are plain MP3 streams at 192 kbit/s, so VLC, car radios, TVs and phones can play them. Anyone with a link can listen, so treat the private one like a password. You can replace either link at any time.
 
+To load all stations at once, for example in Kodi on a TV, create the playlist link in Settings. It is an M3U file with the private links of all your stations.
+
 To see your stations in Feishin and other Navidrome apps, turn on **Show my stations in Navidrome** in the settings. This needs a Navidrome admin account.
 
 ## Rediscover

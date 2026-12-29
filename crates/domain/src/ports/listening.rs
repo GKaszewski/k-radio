@@ -1,9 +1,10 @@
 use chrono::{DateTime, Utc};
 
 use crate::errors::DomainError;
-use crate::listening::{LinkDigest, LinkKind, ListeningLink, Play, PlayId};
+use crate::listening::{LinkDigest, LinkKind, ListeningLink, Play, PlayId, StationListLink};
 use crate::station::StationId;
 use crate::timeline::Airing;
+use crate::user::UserId;
 
 pub trait LinkSecretPort: Send + Sync {
     fn generate(&self) -> String;
@@ -26,6 +27,16 @@ pub trait ListeningLinkQueryPort: Send + Sync {
         station_id: &StationId,
         kind: LinkKind,
     ) -> Result<Option<ListeningLink>, DomainError>;
+}
+
+#[async_trait::async_trait]
+pub trait StationListLinkPort: Send + Sync {
+    async fn save(&self, link: &StationListLink) -> Result<(), DomainError>;
+    async fn find_by_digest(
+        &self,
+        digest: &LinkDigest,
+    ) -> Result<Option<StationListLink>, DomainError>;
+    async fn find(&self, owner: &UserId) -> Result<Option<StationListLink>, DomainError>;
 }
 
 #[async_trait::async_trait]

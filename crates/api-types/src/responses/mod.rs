@@ -10,6 +10,7 @@ pub use error::{ErrorDetailResponse, ErrorResponse};
 pub use library::{LibraryResponse, PlaylistResponse, RuleOptionsResponse};
 pub use server::ServerResponse;
 pub use station::{
-    LinkResponse, OnAirResponse, PreviewResponse, SampleSongResponse, StationResponse,
+    LinkResponse, OnAirResponse, PreviewResponse, SampleSongResponse, StationListResponse,
+    StationResponse,
 };
 pub use user::UserResponse;

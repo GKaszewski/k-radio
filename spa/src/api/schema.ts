@@ -91,6 +91,8 @@ export const PreviewResponse = z.object({
 
 export const LinkResponse = z.object({ url: z.string() })
 
+export const StationListResponse = z.object({ url: z.string().nullable() })
+
 export type Selector = z.infer<typeof Selector>
 export type Rules = z.infer<typeof Rules>
 export type OnAir = z.infer<typeof OnAir>

@@ -5,7 +5,13 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(10);
 
-const MIGRATIONS: &[(&str, &str)] = &[("001_initial", include_str!("migrations/001_initial.sql"))];
+const MIGRATIONS: &[(&str, &str)] = &[
+    ("001_initial", include_str!("migrations/001_initial.sql")),
+    (
+        "002_station_list_links",
+        include_str!("migrations/002_station_list_links.sql"),
+    ),
+];
 
 const TAKE_THE_WRITE_LOCK_UP_FRONT: &str = "BEGIN IMMEDIATE";
 

@@ -20,6 +20,7 @@ pub use library::{
 };
 pub use listening::{
     AiringLogPort, LinkSecretPort, ListeningLinkCommandPort, ListeningLinkQueryPort, PlayQueuePort,
+    StationListLinkPort,
 };
 pub use music_source::{
     DirectoryEntryId, FavouritesPort, MusicCataloguePort, PlayReportPort, SongAudioPort,

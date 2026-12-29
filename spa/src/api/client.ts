@@ -11,6 +11,7 @@ import {
   RuleOptionsResponse,
   ServerResponse,
   SignedInResponse,
+  StationListResponse,
   StationResponse,
   UserResponse,
 } from "./schema"
@@ -192,4 +193,9 @@ export const stations = {
     request("post", "/api/v1/stations/preview", PreviewResponse, rules),
   replaceLink: (id: string, kind: LinkKind) =>
     request("post", `/api/v1/stations/${id}/links/${kind}`, LinkResponse),
+}
+
+export const stationList = {
+  link: () => request("get", "/api/v1/station-list", StationListResponse),
+  replaceLink: () => request("post", "/api/v1/station-list", LinkResponse),
 }

@@ -176,6 +176,15 @@
     "disconnectText": "Your stations stay here, but they are off air until you connect a library again. Both listening settings go back to their defaults, so counting plays is on again. Your music is not touched.",
     "disconnectConfirm": "Disconnect"
   },
+  "playlist": {
+    "title": "Playlist for TVs and players",
+    "text": "One link with all your stations, for Kodi, VLC and other players. New stations show up when the player opens the link again. Keep it private: anyone who has it can play your stations.",
+    "create": "Create link",
+    "copy": "Copy link",
+    "copied": "Playlist link copied",
+    "replaceTitle": "Replace the playlist link?",
+    "replaceText": "Players that use the old link can no longer load the list. Stations they already saved keep playing until you replace the private links of those stations."
+  },
   "settings": {
     "language": "Language",
     "account": "Account",
@@ -196,7 +205,8 @@
     "stationCreated": "On the air!",
     "stationSaved": "Station saved",
     "stationDeleted": "Station deleted",
-    "linkReplaced": "New link created, the old one no longer works"
+    "linkReplaced": "New link created, the old one no longer works",
+    "playlistReady": "Playlist link created"
   },
   "errors": {
     "unreachable": "Could not reach the server. Check your connection.",

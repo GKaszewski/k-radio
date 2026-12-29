@@ -6,7 +6,7 @@ use sqlx::SqlitePool;
 use domain::chart::{ChartMonth, ChartPeriod};
 use domain::errors::DomainError;
 use domain::library::{EncryptedCredential, LibraryAddress, LibraryConnection, PlaylistId};
-use domain::listening::{LinkDigest, LinkKind, ListeningLink, Play};
+use domain::listening::{LinkDigest, LinkKind, ListeningLink, Play, StationListLink};
 use domain::ports::*;
 use domain::station::*;
 use domain::testing::track;
@@ -307,4 +307,27 @@ async fn rules_saved_before_chart_periods_existed_still_load() {
         .await
         .unwrap();
     assert_eq!(loaded.unwrap().rules, station.rules);
+}
+
+#[tokio::test]
+async fn an_account_has_one_station_list_link() {
+    let (_folder, pool) = database().await;
+    let owner = connected_user(&pool).await;
+    let links = SqliteStationListLinkRepository::new(pool);
+    assert!(links.find(&owner).await.unwrap().is_none());
+
+    for digest in ["old", "new"] {
+        let link = StationListLink {
+            owner: owner.clone(),
+            digest: LinkDigest::new(digest),
+            sealed_secret: EncryptedCredential::from_persistence(vec![1, 2, 3]),
+        };
+        links.save(&link).await.unwrap();
+    }
+    let old = links.find_by_digest(&LinkDigest::new("old")).await.unwrap();
+    assert!(old.is_none());
+    let new = links.find_by_digest(&LinkDigest::new("new")).await.unwrap();
+    assert_eq!(new.unwrap().owner, owner);
+    let kept = links.find(&owner).await.unwrap().unwrap();
+    assert_eq!(kept.sealed_secret.value(), [1, 2, 3]);
 }

@@ -1,4 +1,3 @@
-import i18n from "@/i18n"
 import { Hint } from "@/components/ui/hint"
 import { useTranslation } from "react-i18next"
 import { useState } from "react"
@@ -30,24 +29,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { toast } from "@/components/ui/toast"
 import { useDeleteStation, useReplaceLink } from "@/hooks/use-stations"
+import { copyLink } from "@/lib/copy-link"
 
 type Question = LinkKind | "delete"
-
-async function copy(url: string | null, message: string) {
-  if (!url) return
-  try {
-    await navigator.clipboard.writeText(url)
-    toast.add({ title: message, type: "success" })
-  } catch {
-    toast.add({
-      title: i18n.t("menu.copyByHand"),
-      description: url,
-      timeout: 0,
-    })
-  }
-}
 
 export function StationMenu({ station }: { station: Station }) {
   const { t } = useTranslation()
@@ -109,13 +94,15 @@ export function StationMenu({ station }: { station: Station }) {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={!station.privateUrl}
-            onClick={() => copy(station.privateUrl, t("menu.privateCopied"))}
+            onClick={() =>
+              copyLink(station.privateUrl, t("menu.privateCopied"))
+            }
           >
             <Link2 /> {t("menu.copyPrivate")}
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={!station.shareUrl}
-            onClick={() => copy(station.shareUrl, t("menu.shareCopied"))}
+            onClick={() => copyLink(station.shareUrl, t("menu.shareCopied"))}
           >
             <Share2 /> {t("menu.copyShare")}
           </DropdownMenuItem>

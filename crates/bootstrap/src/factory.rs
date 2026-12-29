@@ -4,7 +4,7 @@ use std::sync::Arc;
 use application::broadcast::{Broadcaster, BroadcasterDeps};
 use application::library::{Favourites, LibraryService, LibraryServiceDeps};
 use application::plays::PlayReporter;
-use application::station::{StationDirectory, StationService, StationServiceDeps};
+use application::station::{StationDirectory, StationList, StationService, StationServiceDeps};
 use auth::{Argon2PasswordHasher, JwtAuthService, RandomLinkSecret};
 use charts::Hot100Chart;
 use config::{AppConfig, ChartConfig};
@@ -15,7 +15,8 @@ use http_axum::{AppState, AuthState, LibraryState, build_router};
 use sqlite::repositories::{
     SqliteAiringLog, SqliteLibraryRepository, SqliteListeningLinkRepository, SqlitePlayQueue,
     SqliteRefreshSessionCommandRepository, SqliteRefreshSessionQueryRepository,
-    SqliteStationRepository, SqliteUserCommandRepository, SqliteUserQueryRepository,
+    SqliteStationListLinkRepository, SqliteStationRepository, SqliteUserCommandRepository,
+    SqliteUserQueryRepository,
 };
 use subsonic::SubsonicClient;
 
@@ -98,6 +99,14 @@ pub async fn build(config: AppConfig) -> Result<App, StartupError> {
         public_url: config.server.public_url.trim_end_matches('/').to_string(),
     }));
 
+    let station_list = Arc::new(StationList {
+        links: Arc::new(SqliteStationListLinkRepository::new(pool.clone())),
+        secrets: Arc::new(RandomLinkSecret),
+        cipher: cipher.clone(),
+        stations: station_service.clone(),
+        public_url: config.server.public_url.trim_end_matches('/').to_string(),
+    });
+
     let router = build_router(AppState {
         auth: AuthState {
             user_command: Arc::new(SqliteUserCommandRepository::new(pool.clone())),
@@ -122,6 +131,7 @@ pub async fn build(config: AppConfig) -> Result<App, StartupError> {
             directory,
         },
         stations: station_service.clone(),
+        station_list,
         broadcaster: broadcaster.clone(),
         server: config.server,
     });

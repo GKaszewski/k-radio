@@ -9,7 +9,7 @@ fn with_nothing_set_the_defaults_stand() {
         assert_eq!(loaded.server.port, 3000);
         assert!(!loaded.auth.allow_registration);
         assert!(!loaded.chart.enabled);
-        assert!(!loaded.server.cors.allow_any_origin);
+        assert!(loaded.server.cors.allow_any_origin);
         Ok(())
     });
 }

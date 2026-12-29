@@ -32,9 +32,18 @@ impl Default for ServerConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, serde::Deserialize)]
 #[serde(default)]
 pub struct CorsConfig {
     pub allowed_origins: Vec<String>,
     pub allow_any_origin: bool,
+}
+
+impl Default for CorsConfig {
+    fn default() -> Self {
+        Self {
+            allowed_origins: Vec::new(),
+            allow_any_origin: true,
+        }
+    }
 }

@@ -10,7 +10,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::header::CONTENT_TYPE;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use reqwest::{Client, StatusCode};
+use reqwest::{Client, Method, StatusCode};
 use serde_json::{Value, json};
 
 use config::AppConfig;
@@ -347,4 +347,49 @@ async fn disconnecting_keeps_the_stations_and_takes_them_off_air() {
     );
     let (_, stations) = radio.call("GET", "/stations", None).await;
     assert_eq!(stations.as_array().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn other_apps_can_use_the_api_from_any_website() {
+    let radio = Radio::start().await;
+    let origin = "https://player.example";
+    let preflight = radio
+        .http
+        .request(Method::OPTIONS, format!("{}/api/v1/stations", radio.url))
+        .header("origin", origin)
+        .header("access-control-request-method", "GET")
+        .header("access-control-request-headers", "authorization")
+        .send()
+        .await
+        .unwrap();
+    let allowed = preflight.headers();
+    assert_eq!(allowed["access-control-allow-origin"], "*");
+    assert_eq!(allowed["access-control-allow-headers"], "authorization");
+
+    let (status, body) = radio.call("GET", "/no-such-thing", None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["error"]["code"], "NOT_FOUND");
+}
+
+#[tokio::test]
+async fn the_api_description_is_complete() {
+    let radio = Radio::start().await;
+    let page = radio.http.get(format!("{}/docs", radio.url));
+    assert_eq!(page.send().await.unwrap().status(), StatusCode::OK);
+
+    let request = radio.http.get(format!("{}/openapi.json", radio.url));
+    let described: Value = request.send().await.unwrap().json().await.unwrap();
+    let paths = described["paths"].as_object().unwrap();
+    assert!(paths.contains_key("/listen/{file}"));
+
+    let operations: Vec<&Value> = paths
+        .values()
+        .flat_map(|path| path.as_object().unwrap().values())
+        .collect();
+    let ids: HashSet<&str> = operations
+        .iter()
+        .map(|operation| operation["operationId"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids.len(), operations.len());
+    assert!(operations.iter().all(|it| it["summary"].is_string()));
 }

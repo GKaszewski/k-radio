@@ -5,7 +5,16 @@ use crate::handlers;
 
 #[derive(OpenApi)]
 #[openapi(
-    info(title = "K-Radio API", description = "Radio stations from your own music library"),
+    info(
+        title = "K-Radio API",
+        description = "Radio stations from your own music library.\n\n\
+            Sign in at `/api/v1/auth/login` and send the access token as \
+            `Authorization: Bearer <token>`. When it expires, swap the refresh token for new ones \
+            at `/api/v1/auth/refresh`. The listening links of a station need no token.\n\n\
+            Errors look like `{\"error\": {\"code\": \"NOT_FOUND\", \"message\": \"…\"}}`. \
+            Calling too fast gives status 429.",
+        license(name = "MIT")
+    ),
     paths(
         handlers::server::handle_info,
         handlers::auth::handle_login,
@@ -31,6 +40,7 @@ use crate::handlers;
         handlers::stations::handle_update,
         handlers::stations::handle_delete,
         handlers::stations::handle_replace_link,
+        crate::listening::handler::handle_listen,
     ),
     modifiers(&SecurityAddon)
 )]

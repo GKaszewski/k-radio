@@ -10,7 +10,8 @@ use crate::errors::ApiError;
 use crate::extractors::{Body, SessionUser};
 use crate::state::AppState;
 
-#[utoipa::path(post, path = "/api/v1/users/register", tag = "users",
+#[utoipa::path(post, path = "/api/v1/users/register",
+    operation_id = "register", summary = "Create an account", tag = "users",
     request_body = RegisterRequest,
     responses((status = 201, body = UserResponse),
         (status = 403, description = "Sign-up is closed", body = ErrorResponse),
@@ -29,7 +30,8 @@ pub async fn handle_register(
     Ok((StatusCode::CREATED, Json(user.into())))
 }
 
-#[utoipa::path(get, path = "/api/v1/users/me", tag = "users", security(("bearer" = [])),
+#[utoipa::path(get, path = "/api/v1/users/me",
+    operation_id = "getProfile", summary = "The signed-in account", tag = "users", security(("bearer" = [])),
     responses((status = 200, body = UserResponse),
         (status = 401, description = "Not signed in", body = ErrorResponse)))]
 pub async fn handle_get_profile(
@@ -43,7 +45,8 @@ pub async fn handle_get_profile(
     Ok(Json(user.into()))
 }
 
-#[utoipa::path(patch, path = "/api/v1/users/me/password", tag = "users",
+#[utoipa::path(patch, path = "/api/v1/users/me/password",
+    operation_id = "changePassword", summary = "Change the password", tag = "users",
     security(("bearer" = [])), request_body = ChangePasswordRequest,
     responses((status = 204, description = "Password changed"),
         (status = 401, description = "Wrong current password", body = ErrorResponse)))]

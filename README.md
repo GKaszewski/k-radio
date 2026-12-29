@@ -50,6 +50,14 @@ To see your stations in Feishin and other Navidrome apps, turn on **Show my stat
 - **Recently played** in a station's menu, or click the song in the player: what was on in the last 8 days.
 - **Time travel**: with charts turned on, choose the months a song was in the Billboard Hot 100, for example June to August 1998.
 
+## Use the API
+
+Everything the web page does goes through an open API, so you can write your own client.
+
+- `/docs` lets you read and try it, `/openapi.json` is the description for code generators.
+- Sign in at `/api/v1/auth/login` and send `Authorization: Bearer <token>`. Listening links need no token.
+- Web apps on other sites may call it. To limit that, set `allow_any_origin = false` and `allowed_origins = ["https://player.example"]` under `[server.cors]`.
+
 ## Languages
 
 English and Polish. K-Radio follows the browser's language until you choose one in Settings. The texts are in `spa/src/locales`; a new language is one more file there, plus a line in `spa/src/lib/language.ts` and `spa/src/i18n.ts`.

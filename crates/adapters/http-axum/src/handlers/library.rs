@@ -13,7 +13,8 @@ use crate::errors::ApiError;
 use crate::extractors::{Body, SessionUser};
 use crate::state::AppState;
 
-#[utoipa::path(get, path = "/api/v1/library", tag = "library", security(("bearer" = [])),
+#[utoipa::path(get, path = "/api/v1/library",
+    operation_id = "getLibrary", summary = "The connected music library", tag = "library", security(("bearer" = [])),
     responses((status = 200, body = LibraryResponse),
         (status = 404, description = "Nothing connected yet", body = ErrorResponse)))]
 pub async fn handle_get(
@@ -23,7 +24,8 @@ pub async fn handle_get(
     describe(&state, &user_id).await
 }
 
-#[utoipa::path(put, path = "/api/v1/library", tag = "library", security(("bearer" = [])),
+#[utoipa::path(put, path = "/api/v1/library",
+    operation_id = "connectLibrary", summary = "Connect a Subsonic library", tag = "library", security(("bearer" = [])),
     request_body = ConnectLibraryRequest,
     responses((status = 200, body = LibraryResponse),
         (status = 400, description = "Wrong address or login", body = ErrorResponse),
@@ -51,7 +53,8 @@ pub async fn handle_connect(
     describe(&state, &user_id).await
 }
 
-#[utoipa::path(delete, path = "/api/v1/library", tag = "library", security(("bearer" = [])),
+#[utoipa::path(delete, path = "/api/v1/library",
+    operation_id = "disconnectLibrary", summary = "Disconnect the library, keep the stations", tag = "library", security(("bearer" = [])),
     responses((status = 204, description = "Disconnected")))]
 pub async fn handle_disconnect(
     State(state): State<AppState>,
@@ -67,7 +70,8 @@ pub async fn handle_disconnect(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(post, path = "/api/v1/library/refresh", tag = "library",
+#[utoipa::path(post, path = "/api/v1/library/refresh",
+    operation_id = "refreshLibrary", summary = "Read the library again", tag = "library",
     security(("bearer" = [])), responses((status = 200, body = LibraryResponse)))]
 pub async fn handle_refresh(
     State(state): State<AppState>,
@@ -77,7 +81,8 @@ pub async fn handle_refresh(
     describe(&state, &user_id).await
 }
 
-#[utoipa::path(patch, path = "/api/v1/library/settings", tag = "library",
+#[utoipa::path(patch, path = "/api/v1/library/settings",
+    operation_id = "changeLibrarySettings", summary = "Change the listening settings", tag = "library",
     security(("bearer" = [])), request_body = LibrarySettingsRequest,
     responses((status = 200, body = LibraryResponse),
         (status = 403, description = "Needs a library admin", body = ErrorResponse)))]
@@ -97,7 +102,8 @@ pub async fn handle_settings(
     describe(&state, &user_id).await
 }
 
-#[utoipa::path(get, path = "/api/v1/library/options", tag = "library",
+#[utoipa::path(get, path = "/api/v1/library/options",
+    operation_id = "getRuleOptions", summary = "Artists, playlists and genres a station can use", tag = "library",
     security(("bearer" = [])), responses((status = 200, body = RuleOptionsResponse)))]
 pub async fn handle_options(
     State(state): State<AppState>,
@@ -124,7 +130,8 @@ pub async fn handle_options(
     }))
 }
 
-#[utoipa::path(get, path = "/api/v1/library/favourites", tag = "library",
+#[utoipa::path(get, path = "/api/v1/library/favourites",
+    operation_id = "listFavourites", summary = "Track ids marked as favourite", tag = "library",
     security(("bearer" = [])),
     responses((status = 200, description = "Ids of the favourite songs", body = Vec<String>)))]
 pub async fn handle_favourites(
@@ -137,7 +144,8 @@ pub async fn handle_favourites(
     ))
 }
 
-#[utoipa::path(put, path = "/api/v1/library/favourites/{id}", tag = "library",
+#[utoipa::path(put, path = "/api/v1/library/favourites/{id}",
+    operation_id = "addFavourite", summary = "Mark a track as favourite", tag = "library",
     security(("bearer" = [])), params(("id" = String, Path)),
     responses((status = 204, description = "Now a favourite in the library")))]
 pub async fn handle_add_favourite(
@@ -148,7 +156,8 @@ pub async fn handle_add_favourite(
     mark(&state, &user_id, id, true).await
 }
 
-#[utoipa::path(delete, path = "/api/v1/library/favourites/{id}", tag = "library",
+#[utoipa::path(delete, path = "/api/v1/library/favourites/{id}",
+    operation_id = "removeFavourite", summary = "Unmark a favourite track", tag = "library",
     security(("bearer" = [])), params(("id" = String, Path)),
     responses((status = 204, description = "No longer a favourite")))]
 pub async fn handle_remove_favourite(

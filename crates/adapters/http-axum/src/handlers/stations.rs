@@ -15,7 +15,8 @@ use crate::errors::ApiError;
 use crate::extractors::{Body, PathId, SessionUser};
 use crate::state::AppState;
 
-#[utoipa::path(get, path = "/api/v1/stations", tag = "stations", security(("bearer" = [])),
+#[utoipa::path(get, path = "/api/v1/stations",
+    operation_id = "listStations", summary = "All stations, with what is on the air", tag = "stations", security(("bearer" = [])),
     responses((status = 200, body = Vec<StationResponse>)))]
 pub async fn handle_list(
     State(state): State<AppState>,
@@ -28,7 +29,8 @@ pub async fn handle_list(
     Ok(Json(stations))
 }
 
-#[utoipa::path(post, path = "/api/v1/stations", tag = "stations", security(("bearer" = [])),
+#[utoipa::path(post, path = "/api/v1/stations",
+    operation_id = "createStation", summary = "Create a station", tag = "stations", security(("bearer" = [])),
     request_body = StationRequest,
     responses((status = 201, body = StationResponse),
         (status = 400, description = "No songs match", body = ErrorResponse)))]
@@ -42,7 +44,8 @@ pub async fn handle_create(
     Ok((StatusCode::CREATED, Json(response)))
 }
 
-#[utoipa::path(post, path = "/api/v1/stations/preview", tag = "stations",
+#[utoipa::path(post, path = "/api/v1/stations/preview",
+    operation_id = "previewStation", summary = "How much music some rules match", tag = "stations",
     security(("bearer" = [])), request_body = RulesBody,
     responses((status = 200, body = PreviewResponse)))]
 pub async fn handle_preview(
@@ -56,7 +59,8 @@ pub async fn handle_preview(
     Ok(Json(PreviewResponse::new(&preview, limits_are_shortened)))
 }
 
-#[utoipa::path(get, path = "/api/v1/stations/{id}", tag = "stations",
+#[utoipa::path(get, path = "/api/v1/stations/{id}",
+    operation_id = "getStation", summary = "One station", tag = "stations",
     security(("bearer" = [])), params(("id" = Uuid, Path)),
     responses((status = 200, body = StationResponse),
         (status = 404, description = "No such station", body = ErrorResponse)))]
@@ -69,7 +73,8 @@ pub async fn handle_get(
     Ok(Json(describe(&state, &user_id, station).await))
 }
 
-#[utoipa::path(get, path = "/api/v1/stations/{id}/history", tag = "stations",
+#[utoipa::path(get, path = "/api/v1/stations/{id}/history",
+    operation_id = "getStationHistory", summary = "What a station played in the last 8 days", tag = "stations",
     security(("bearer" = [])), params(("id" = Uuid, Path)),
     responses((status = 200, description = "Newest first", body = Vec<OnAirResponse>),
         (status = 404, description = "No such station", body = ErrorResponse)))]
@@ -83,7 +88,8 @@ pub async fn handle_history(
     Ok(Json(airings.into_iter().map(OnAirResponse::from).collect()))
 }
 
-#[utoipa::path(put, path = "/api/v1/stations/{id}", tag = "stations",
+#[utoipa::path(put, path = "/api/v1/stations/{id}",
+    operation_id = "updateStation", summary = "Change a station", tag = "stations",
     security(("bearer" = [])), params(("id" = Uuid, Path)), request_body = StationRequest,
     responses((status = 200, body = StationResponse),
         (status = 404, description = "No such station", body = ErrorResponse)))]
@@ -100,7 +106,8 @@ pub async fn handle_update(
     Ok(Json(describe(&state, &user_id, station).await))
 }
 
-#[utoipa::path(delete, path = "/api/v1/stations/{id}", tag = "stations",
+#[utoipa::path(delete, path = "/api/v1/stations/{id}",
+    operation_id = "deleteStation", summary = "Delete a station", tag = "stations",
     security(("bearer" = [])), params(("id" = Uuid, Path)),
     responses((status = 204, description = "Deleted"),
         (status = 404, description = "No such station", body = ErrorResponse)))]
@@ -113,7 +120,8 @@ pub async fn handle_delete(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(post, path = "/api/v1/stations/{id}/links/{kind}", tag = "stations",
+#[utoipa::path(post, path = "/api/v1/stations/{id}/links/{kind}",
+    operation_id = "replaceStationLink", summary = "Replace a listening link", tag = "stations",
     security(("bearer" = [])),
     params(("id" = Uuid, Path), ("kind" = String, Path, description = "private or share")),
     responses((status = 200, description = "The new link", body = LinkResponse),

@@ -6,12 +6,12 @@ use axum::{Json, Router};
 use tower_governor::GovernorError;
 use tower_governor::governor::GovernorConfigBuilder;
 use tower_governor::{GovernorLayer, key_extractor::SmartIpKeyExtractor};
-use tower_http::cors::{AllowOrigin, Any, CorsLayer};
+use tower_http::cors::{AllowHeaders, AllowOrigin, Any, CorsLayer};
 use tower_http::trace::TraceLayer;
 use utoipa::OpenApi;
 use utoipa_scalar::{Scalar, Servable};
 
-use crate::errors::{INTERNAL_ERROR, TOO_MANY_REQUESTS, refuse};
+use crate::errors::{INTERNAL_ERROR, NOT_FOUND, TOO_MANY_REQUESTS, refuse};
 use crate::handlers::{auth, library, server, stations, users};
 use crate::listening::{handle_listen, handle_probe};
 use crate::openapi::ApiDoc;
@@ -21,7 +21,12 @@ pub fn build_router(state: AppState) -> Router {
     let cors = build_cors(&state.server.cors);
     let body_limit = DefaultBodyLimit::max(state.server.max_body_size);
     let answered_here = Router::new()
-        .nest("/api/v1", api_routes())
+        .nest(
+            "/api",
+            Router::new()
+                .nest("/v1", api_routes())
+                .fallback(no_such_endpoint),
+        )
         .route("/health", get(health))
         .route("/openapi.json", get(openapi_json))
         .merge(Scalar::with_url("/docs", ApiDoc::openapi()));
@@ -120,12 +125,23 @@ fn slow_down(error: GovernorError) -> axum::response::Response {
     refuse(status, code, message)
 }
 
+async fn no_such_endpoint() -> axum::response::Response {
+    refuse(
+        StatusCode::NOT_FOUND,
+        NOT_FOUND,
+        "there is no such endpoint, see /docs",
+    )
+}
+
 async fn openapi_json() -> Json<utoipa::openapi::OpenApi> {
     Json(ApiDoc::openapi())
 }
 
 fn build_cors(config: &config::CorsConfig) -> CorsLayer {
-    let layer = CorsLayer::new().allow_methods(Any).allow_headers(Any);
+    let layer = CorsLayer::new()
+        .allow_methods(Any)
+        .allow_headers(AllowHeaders::mirror_request())
+        .expose_headers(Any);
 
     if config.allow_any_origin {
         return layer.allow_origin(Any);

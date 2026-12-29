@@ -10,7 +10,8 @@ use crate::errors::ApiError;
 use crate::extractors::Body;
 use crate::state::AppState;
 
-#[utoipa::path(post, path = "/api/v1/auth/login", tag = "auth",
+#[utoipa::path(post, path = "/api/v1/auth/login",
+    operation_id = "signIn", summary = "Sign in with a username or email", tag = "auth",
     request_body = LoginRequest,
     responses((status = 200, body = SignedInResponse),
         (status = 400, description = "Malformed request", body = ErrorResponse),
@@ -45,7 +46,8 @@ pub struct RefreshRequest {
     pub refresh_token: String,
 }
 
-#[utoipa::path(post, path = "/api/v1/auth/refresh", tag = "auth",
+#[utoipa::path(post, path = "/api/v1/auth/refresh",
+    operation_id = "refreshSession", summary = "Swap a refresh token for new tokens", tag = "auth",
     request_body = RefreshRequest,
     responses((status = 200, body = RefreshedResponse),
         (status = 400, description = "Malformed request", body = ErrorResponse),
@@ -77,7 +79,8 @@ pub struct LogoutRequest {
     pub refresh_token: String,
 }
 
-#[utoipa::path(post, path = "/api/v1/auth/logout", tag = "auth",
+#[utoipa::path(post, path = "/api/v1/auth/logout",
+    operation_id = "signOut", summary = "End a session", tag = "auth",
     request_body = LogoutRequest,
     responses((status = 204, description = "Logged out"),
         (status = 400, description = "Malformed request", body = ErrorResponse),

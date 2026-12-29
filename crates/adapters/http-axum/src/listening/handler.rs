@@ -10,6 +10,7 @@ use bytes::Bytes;
 use futures_util::stream;
 use tokio::sync::mpsc;
 
+use api_types::responses::ErrorResponse;
 use application::broadcast::Listener;
 use domain::errors::DomainError;
 use domain::timeline::Airing;
@@ -25,6 +26,16 @@ const WAITING_CHUNKS: usize = 8;
 const STALLED_AFTER: Duration = Duration::from_secs(10);
 const TRY_AGAIN_SECONDS: HeaderValue = HeaderValue::from_static("60");
 
+#[utoipa::path(get, path = "/listen/{file}", tag = "listening",
+    operation_id = "listen", summary = "The endless MP3 stream of a station",
+    description = "The address is the station's privateUrl or shareUrl. It needs no token. \
+        Send `Icy-MetaData: 1` to get song titles inside the stream.",
+    params(("file" = String, Path, description = "The secret of the link, ending in .mp3"),
+        ("icy-metadata" = Option<String>, Header, description = "1 asks for song titles")),
+    responses((status = 200, description = "MP3 audio without an end", content_type = "audio/mpeg",
+            body = Vec<u8>),
+        (status = 404, description = "No such link", body = ErrorResponse),
+        (status = 503, description = "The station is off air, try again later")))]
 pub async fn handle_listen(
     State(state): State<AppState>,
     Path(file): Path<String>,

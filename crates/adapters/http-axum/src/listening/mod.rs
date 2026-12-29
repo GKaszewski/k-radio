@@ -1,4 +1,4 @@
-mod handler;
+pub(crate) mod handler;
 mod icy;
 
 pub use handler::{handle_listen, handle_probe};
